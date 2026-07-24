@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>미로 탈출</title>
+<style>
+  :root{
+    --pink:#ff6b57;
+    --pink-dark:#e14f32;
+    --blue:#3da5ff;
+    --blue-dark:#1c86e0;
+    --purple:#2bc48a;
+    --purple-dark:#1e9c6c;
+    --bg:#fff6e9;
+    --card:#ffffff;
+    --text:#23272f;
+    --sub:#868e96;
+    --line:#e9ecef;
+    --win:#ffd43b;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{
+    margin:0; padding:0; width:100%; min-height:100%;
+    background:var(--bg);
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    color:var(--text);
+    -webkit-text-size-adjust:100%;
+  }
+  #app{
+    max-width:480px;
+    min-width:280px;
+    margin:0 auto;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  @media (min-width:700px){
+    #app{ max-width:640px; padding:20px; }
+  }
+  @media (min-width:1024px){
+    #app{ max-width:860px; padding:24px; }
+  }
+  header{ text-align:center; padding:6px 4px 2px; }
+  header h1{ margin:0 0 4px; font-size:1.4rem; color:var(--pink-dark); }
+  header p{ margin:0; font-size:0.85rem; color:var(--sub); word-break:keep-all; }
+
+  .ad-slot{
+    width:100%;
+    min-height:50px;
+    border:2px dashed #ced4da;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.75rem;
+    color:#adb5bd;
+    background:#ffffff;
+  }
+
+  .card{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:14px;
+    padding:18px;
+  }
+
+  .home-link{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:fit-content;
+    margin:0 auto 16px;
+    padding:8px 16px;
+    border-radius:999px;
+    background:#fff;
+    border:2px solid var(--line);
+    color:var(--pink-dark);
+    font-size:0.85rem;
+    font-weight:bold;
+    text-decoration:none;
+    box-shadow:0 3px 0 var(--line);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .home-link:active{ transform:translateY(3px); box-shadow:0 0 0 var(--line); }
+
+  .howto{
+    margin-top:6px;
+    padding:12px;
+    background:#f1f3f5;
+    border-radius:8px;
+    font-size:0.8rem;
+    color:var(--sub);
+    line-height:1.6;
+  }
+  .howto b{ color:var(--text); }
+
+  .start-btn{
+    width:100%;
+    margin-top:14px;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:1.05rem;
+    font-weight:bold;
+    color:#fff;
+    background:var(--purple);
+    box-shadow:0 4px 0 var(--purple-dark);
+    cursor:pointer;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .start-btn:active{ transform:translateY(4px); box-shadow:0 0 0 var(--purple-dark); }
+
+  /* 게임 플레이 화면 */
+  .canvas-wrap{
+    position:relative;
+    width:100%;
+    max-width:420px;
+    margin:0 auto;
+    border-radius:12px;
+    overflow:hidden;
+    background:#222;
+    touch-action:none;
+  }
+  #game-canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .hud{
+    max-width:420px;
+    margin:0 auto 10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:#20242c;
+    font-size:0.75rem;
+    font-weight:bold;
+    color:#fff;
+    line-height:1.6;
+    white-space:pre-line;
+    text-align:center;
+  }
+
+  .controls-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    max-width:420px;
+    margin:12px auto 0;
+    gap:12px;
+  }
+
+  .dpad{
+    display:grid;
+    grid-template-columns:44px 44px 44px;
+    grid-template-rows:44px 44px 44px;
+    grid-template-areas:
+      ".    up    ."
+      "left .     right"
+      ".    down  .";
+    gap:4px;
+  }
+  .dpad-up{ grid-area:up; }
+  .dpad-left{ grid-area:left; }
+  .dpad-right{ grid-area:right; }
+  .dpad-down{ grid-area:down; }
+  .dpad-btn{
+    width:44px; height:44px;
+    border-radius:10px;
+    border:2px solid var(--line);
+    background:#fff;
+    color:var(--text);
+    font-size:1.1rem;
+    box-shadow:0 3px 0 var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    -webkit-user-select:none;
+    user-select:none;
+    cursor:pointer;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .dpad-btn:active{ transform:translateY(3px); box-shadow:0 0 0 var(--line); }
+
+  .action-btns{
+    display:flex;
+    gap:10px;
+  }
+  .action-btn{
+    width:52px; height:52px;
+    border-radius:50%;
+    border:none;
+    color:#fff;
+    font-size:1.3rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    -webkit-user-select:none;
+    user-select:none;
+    cursor:pointer;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  #btn-magic{ background:var(--blue); box-shadow:0 4px 0 var(--blue-dark); }
+  #btn-hint{ background:var(--purple); box-shadow:0 4px 0 var(--purple-dark); }
+  #btn-magic:active{ transform:translateY(4px); box-shadow:0 0 0 var(--blue-dark); }
+  #btn-hint:active{ transform:translateY(4px); box-shadow:0 0 0 var(--purple-dark); }
+
+  .in-game-controls{
+    display:flex;
+    justify-content:center;
+    margin-top:14px;
+  }
+  .link-btn{
+    background:none;
+    border:none;
+    color:var(--sub);
+    font-size:0.8rem;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  /* 결과 화면 */
+  .result-emoji{ text-align:center; font-size:2.4rem; margin-bottom:6px; }
+  .result-text{ text-align:center; font-size:1.15rem; font-weight:bold; margin-bottom:6px; }
+  .result-stats{ text-align:center; font-size:0.9rem; color:var(--sub); margin-bottom:18px; }
+  .result-btns{ display:flex; flex-direction:column; gap:10px; }
+  .result-btns button{
+    padding:13px;
+    border:none;
+    border-radius:10px;
+    font-size:0.95rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn-replay{ background:var(--pink); color:#fff; box-shadow:0 4px 0 var(--pink-dark); }
+  .btn-replay:active{ transform:translateY(4px); box-shadow:0 0 0 var(--pink-dark); }
+  .btn-quit{ background:#f1f3f5; color:var(--sub); box-shadow:0 4px 0 var(--line); }
+  .btn-quit:active{ transform:translateY(4px); box-shadow:0 0 0 var(--line); }
+
+  .ended-msg{ text-align:center; font-size:0.95rem; color:var(--sub); padding:20px 0; }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <h1>🌀 미로 탈출</h1>
+    <p>제한시간 안에 미로를 탈출하세요! 초원 → 감옥 → 으스스한 폐허, 총 3개 스테이지</p>
+  </header>
+
+  <div class="ad-slot" id="ad-slot-top">여기에 광고 영역</div>
+
+  <!-- 시작 화면 -->
+  <section class="card" id="screen-menu">
+    <a class="home-link" href="../../index.html">🏠 홈으로</a>
+    <div class="howto" id="howto-text">
+      <b>조작 방법</b><br>
+      방향키·WASD 또는 화면의 방향 버튼(D패드)으로 미로를 이동해 반짝이는 별(⭐) 출구를 찾아 탈출하세요.<br>
+      출구는 잠겨 있어요! 🔑열쇠를 먼저 먹어야 출구가 열립니다.<br>
+      스테이지마다 제한시간 60초, 생명은 하트(❤)로 표시돼요. 함정을 밟거나 적과 부딪혀도 시간이나 생명이 줄어들 뿐, 그 자리에서 바로 실패하지는 않아요.<br>
+      <b>아이템 사용법</b><br>
+      🗡 무기 : 따로 누를 필요 없이, 들고 있으면 적과 부딪혔을 때 자동으로 적을 물리쳐요.<br>
+      ⏱ 시간 : 먹는 즉시 +10초 충전.<br>
+      ⚡ 마법 : 화면의 ⚡ 버튼(또는 스페이스바)을 눌러야 발동 - 5초간 함정과 적을 멈춰요.<br>
+      🗺 힌트 : 화면의 🗺 버튼(또는 H키)을 눌러야 발동 - 3초간 출구까지 가는 길을 점으로 보여줘요.<br>
+      <span id="howto-mode">3개 스테이지를 모두 탈출하면 최종 클리어!</span>
+    </div>
+    <button class="start-btn" id="btn-start" type="button">게임 시작</button>
+  </section>
+
+  <!-- 게임 플레이 화면 -->
+  <section class="card hidden" id="screen-play">
+    <div class="hud" id="hud"></div>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <canvas id="game-canvas" width="286" height="390"></canvas>
+    </div>
+    <div class="controls-bar">
+      <div class="dpad" id="dpad">
+        <button class="dpad-btn dpad-up" type="button" aria-label="위로">▲</button>
+        <button class="dpad-btn dpad-left" type="button" aria-label="왼쪽으로">◀</button>
+        <button class="dpad-btn dpad-right" type="button" aria-label="오른쪽으로">▶</button>
+        <button class="dpad-btn dpad-down" type="button" aria-label="아래로">▼</button>
+      </div>
+      <div class="action-btns">
+        <button class="action-btn" id="btn-magic" type="button" aria-label="마법 사용">⚡</button>
+        <button class="action-btn" id="btn-hint" type="button" aria-label="힌트 사용">🗺</button>
+      </div>
+    </div>
+    <div class="in-game-controls">
+      <button class="link-btn" id="btn-give-up" type="button">그만두고 처음으로</button>
+    </div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section class="card hidden" id="screen-result">
+    <a class="home-link" href="../../index.html">🏠 홈으로</a>
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-text" id="result-text">결과</div>
+    <div class="result-stats" id="result-stats"></div>
+    <div class="result-btns" id="result-btns">
+      <button class="btn-replay" id="btn-replay" type="button">다시하기</button>
+      <button class="btn-quit" id="btn-quit" type="button">그만하기</button>
+    </div>
+    <div class="ended-msg hidden" id="ended-msg">
+      플레이해주셔서 감사합니다 🙂<br>
+      <button class="link-btn" id="btn-new-game" type="button">새 게임 시작</button>
+    </div>
+  </section>
+
+  <div class="ad-slot" id="ad-slot-bottom">여기에 광고 영역</div>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---------- 상수 ---------- */
+  var CELL = 26;               // 칸 하나의 픽셀 크기
+  var START_LIVES = 3;
+  var MOVE_DURATION_S = 0.12;  // 한 칸 이동 애니메이션 시간
+  var MOVE_REPEAT_MS = 150;    // 방향키/버튼을 누르고 있을 때 다음 칸으로 넘어가는 간격
+  var DIR_DELTA = { N:{dr:-1,dc:0}, E:{dr:0,dc:1}, S:{dr:1,dc:0}, W:{dr:0,dc:-1} };
+
+  // 스테이지 구성표: 여기 배열만 수정하면 스테이지 개수/크기/함정·아이템 구성을 쉽게 조정할 수 있음
+  var STAGE_CONFIGS = [
+    { theme:'meadow', cols:11, rows:15, timeLimit:60,
+      trapTypes:['spike','swamp'], trapCount:6,
+      itemCounts:{ time:2, magic:1, hint:1, key:1 },
+      hasEnemies:false, enemyCount:0 },
+    { theme:'prison', cols:13, rows:17, timeLimit:60,
+      trapTypes:['pit','spike'], trapCount:7,
+      itemCounts:{ time:2, magic:1, hint:1, key:1 },
+      hasEnemies:false, enemyCount:0 },
+    { theme:'eerie', cols:13, rows:19, timeLimit:60,
+      trapTypes:['spike','pit','swamp'], trapCount:6,
+      itemCounts:{ time:2, weapon:2, magic:1, hint:1, key:1 },
+      hasEnemies:true, enemyCount:3 }
+  ];
+
+  // 스테이지 테마별 배경/벽/바닥 색상표 (3단계는 안개 효과와 겹쳐도 최소한의 시야가 나오도록 톤을 밝게 유지)
+  var STAGE_VISUAL = {
+    meadow: { bgTop:'#eaffea', bgBottom:'#c3f7c3', wall:'#2f9e44', floor:'#d7f7d0', name:'초원' },
+    prison: { bgTop:'#5c5346', bgBottom:'#3a332c', wall:'#241f19', floor:'#4a4238', name:'감옥' },
+    eerie:  { bgTop:'#4a3166', bgBottom:'#241238', wall:'#b197fc', floor:'#3d2358', name:'으스스한 폐허' }
+  };
+
+  var ITEM_RING = { weapon:'#495057', time:'#1c86e0', magic:'#f08c00', hint:'#495057', key:'#f4b400' };
+
+  /* ---------- 엘리먼트 캐시 ---------- */
+  var el = {
+    screenMenu: document.getElementById('screen-menu'),
+    screenPlay: document.getElementById('screen-play'),
+    screenResult: document.getElementById('screen-result'),
+    btnStart: document.getElementById('btn-start'),
+    canvasWrap: document.getElementById('canvas-wrap'),
+    canvas: document.getElementById('game-canvas'),
+    hud: document.getElementById('hud'),
+    dpadUp: document.querySelector('.dpad-up'),
+    dpadDown: document.querySelector('.dpad-down'),
+    dpadLeft: document.querySelector('.dpad-left'),
+    dpadRight: document.querySelector('.dpad-right'),
+    btnMagic: document.getElementById('btn-magic'),
+    btnHint: document.getElementById('btn-hint'),
+    btnGiveUp: document.getElementById('btn-give-up'),
+    resultEmoji: document.getElementById('result-emoji'),
+    resultText: document.getElementById('result-text'),
+    resultStats: document.getElementById('result-stats'),
+    resultBtns: document.getElementById('result-btns'),
+    endedMsg: document.getElementById('ended-msg'),
+    btnReplay: document.getElementById('btn-replay'),
+    btnQuit: document.getElementById('btn-quit'),
+    btnNewGame: document.getElementById('btn-new-game')
+  };
+  var ctx = el.canvas.getContext('2d');
+
+  /* ---------- 상태 값 ---------- */
+  var state = {
+    running: false,
+    lastTime: 0,
+    rafId: null,
+    time: 0,
+    keys: {},
+    touchDir: null,
+    phase: 'play',        // 'play' | 'clear' | 'gameover'
+    bannerTimer: 0,
+    stageIndex: 0,
+    grid: [],
+    exitCell: { r:0, c:0 },
+    player: { r:0, c:0, weaponCharges:0, magicCharges:0, hintCharges:0, invincible:0, slowTimer:0, hasKey:false },
+    facing: 'S',
+    moving: false,
+    moveProgress: 0,
+    moveFrom: null,
+    moveTo: null,
+    lastDir: null,
+    moveRepeatTimer: 0,
+    timeLeft: 60,
+    lives: START_LIVES,
+    score: 0,
+    traps: [],
+    items: [],
+    enemies: [],
+    decor: [],
+    magicFreezeTimer: 0,
+    hintTimer: 0,
+    hintPath: []
+  };
+
+  /* ---------- 화면 전환 ---------- */
+  function showScreen(name){
+    el.screenMenu.classList.toggle('hidden', name !== 'menu');
+    el.screenPlay.classList.toggle('hidden', name !== 'play');
+    el.screenResult.classList.toggle('hidden', name !== 'result');
+  }
+
+  function backToMenu(){
+    stopLoop();
+    showScreen('menu');
+  }
+  el.btnGiveUp.addEventListener('click', backToMenu);
+
+  /* ---------- 유틸 ---------- */
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+
+  /* ---------- 사운드(선택 요소, 실패해도 게임에는 영향 없음) ---------- */
+  var audioCtx = null;
+  function playBeep(freq, duration){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch(e){ /* 오디오를 지원하지 않는 환경에서도 게임은 계속 동작해야 함 */ }
+  }
+
+  /* ---------- 미로 생성(재귀 백트래커) ---------- */
+  // 매 스테이지 시작마다 새로 호출되어 완전히 새로운 미로를 만듦(모든 칸이 서로 연결되는 것을 알고리즘이 보장함)
+  function generateMaze(cols, rows){
+    var grid = [];
+    for(var r = 0; r < rows; r++){
+      var rowArr = [];
+      for(var c = 0; c < cols; c++){
+        rowArr.push({ r:r, c:c, visited:false, walls:{ N:true, E:true, S:true, W:true } });
+      }
+      grid.push(rowArr);
+    }
+    var DIRS = [
+      { name:'N', dr:-1, dc:0, opp:'S' },
+      { name:'E', dr:0, dc:1, opp:'W' },
+      { name:'S', dr:1, dc:0, opp:'N' },
+      { name:'W', dr:0, dc:-1, opp:'E' }
+    ];
+    var stack = [grid[0][0]];
+    grid[0][0].visited = true;
+    while(stack.length){
+      var cur = stack[stack.length - 1];
+      var candidates = [];
+      DIRS.forEach(function(d){
+        var nr = cur.r + d.dr, nc = cur.c + d.dc;
+        if(nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc].visited){
+          candidates.push({ dir:d, cell:grid[nr][nc] });
+        }
+      });
+      if(candidates.length === 0){
+        stack.pop();
+      } else {
+        var pick = candidates[Math.floor(Math.random() * candidates.length)];
+        cur.walls[pick.dir.name] = false;
+        pick.cell.walls[pick.dir.opp] = false;
+        pick.cell.visited = true;
+        stack.push(pick.cell);
+      }
+    }
+    return grid;
+  }
+
+  // BFS로 두 칸 사이의 최단 경로를 구함(힌트 아이템에 사용)
+  function bfsPath(grid, startR, startC, endR, endC){
+    var rows = grid.length, cols = grid[0].length;
+    var visited = [];
+    var prev = [];
+    for(var r = 0; r < rows; r++){
+      visited.push(new Array(cols).fill(false));
+      prev.push(new Array(cols).fill(null));
+    }
+    var queue = [{ r:startR, c:startC }];
+    visited[startR][startC] = true;
+    var DIRS = [ {name:'N',dr:-1,dc:0}, {name:'E',dr:0,dc:1}, {name:'S',dr:1,dc:0}, {name:'W',dr:0,dc:-1} ];
+    while(queue.length){
+      var cur = queue.shift();
+      if(cur.r === endR && cur.c === endC) break;
+      var cell = grid[cur.r][cur.c];
+      DIRS.forEach(function(d){
+        if(cell.walls[d.name]) return;
+        var nr = cur.r + d.dr, nc = cur.c + d.dc;
+        if(nr < 0 || nr >= rows || nc < 0 || nc >= cols) return;
+        if(visited[nr][nc]) return;
+        visited[nr][nc] = true;
+        prev[nr][nc] = { r:cur.r, c:cur.c };
+        queue.push({ r:nr, c:nc });
+      });
+    }
+    if(!visited[endR][endC]) return [];
+    var path = [];
+    var cur2 = { r:endR, c:endC };
+    while(cur2){
+      path.push(cur2);
+      cur2 = prev[cur2.r][cur2.c];
+    }
+    path.reverse();
+    return path;
+  }
+
+  // 이미 사용된 칸(exclude)을 피해 무작위 칸 count개를 뽑음. 시도 횟수에 상한을 둬서 무한루프를 방지함
+  function pickRandomEmptyCells(grid, count, exclude){
+    var rows = grid.length, cols = grid[0].length;
+    var picks = [];
+    var attempts = 0;
+    while(picks.length < count && attempts < count * 60 + 200){
+      attempts++;
+      var r = Math.floor(Math.random() * rows);
+      var c = Math.floor(Math.random() * cols);
+      var key = r + ',' + c;
+      if(exclude.has(key)) continue;
+      exclude.add(key);
+      picks.push({ r:r, c:c });
+    }
+    return picks;
+  }
+
+  function cellCenter(r, c){ return { x:c * CELL + CELL / 2, y:r * CELL + CELL / 2 }; }
+
+  /* ---------- 스테이지 구성(함정/아이템/적/장식 배치) ---------- */
+  function placeStageContent(cfg){
+    var used = new Set(['0,0', (cfg.rows - 1) + ',' + (cfg.cols - 1)]);
+
+    state.traps = [];
+    pickRandomEmptyCells(state.grid, cfg.trapCount, used).forEach(function(pos, idx){
+      state.traps.push({ r:pos.r, c:pos.c, kind:cfg.trapTypes[idx % cfg.trapTypes.length] });
+    });
+
+    state.items = [];
+    Object.keys(cfg.itemCounts).forEach(function(kind){
+      pickRandomEmptyCells(state.grid, cfg.itemCounts[kind], used).forEach(function(pos){
+        state.items.push({ r:pos.r, c:pos.c, kind:kind });
+      });
+    });
+
+    state.enemies = [];
+    if(cfg.hasEnemies){
+      pickRandomEmptyCells(state.grid, cfg.enemyCount, used).forEach(function(pos){
+        state.enemies.push({ r:pos.r, c:pos.c, moveTimer:500 + Math.random() * 500 });
+      });
+    }
+
+    state.decor = [];
+    if(cfg.theme === 'meadow'){
+      pickRandomEmptyCells(state.grid, 10, used).forEach(function(pos){ state.decor.push(pos); });
+    }
+  }
+
+  /* ---------- 게임/스테이지 시작 ---------- */
+  function setupCanvasForStage(cols, rows){
+    el.canvas.width = cols * CELL;
+    el.canvas.height = rows * CELL;
+    el.canvasWrap.style.aspectRatio = cols + ' / ' + rows;
+  }
+
+  function startStage(index){
+    state.stageIndex = index;
+    var cfg = STAGE_CONFIGS[index];
+    state.grid = generateMaze(cfg.cols, cfg.rows);
+    setupCanvasForStage(cfg.cols, cfg.rows);
+    state.exitCell = { r:cfg.rows - 1, c:cfg.cols - 1 };
+    state.player.r = 0;
+    state.player.c = 0;
+    state.player.invincible = 0;
+    state.player.slowTimer = 0;
+    state.player.hasKey = false;
+    state.facing = 'S';
+    state.moving = false;
+    state.moveProgress = 0;
+    state.lastDir = null;
+    state.moveRepeatTimer = 0;
+    state.timeLeft = cfg.timeLimit;
+    state.magicFreezeTimer = 0;
+    state.hintTimer = 0;
+    state.hintPath = [];
+    state.exitLockedFlash = 0;
+    placeStageContent(cfg);
+    state.phase = 'play';
+    state.bannerTimer = 0;
+  }
+
+  function startGame(){
+    state.player = { r:0, c:0, weaponCharges:0, magicCharges:0, hintCharges:0, invincible:0, slowTimer:0, hasKey:false };
+    state.lives = START_LIVES;
+    state.score = 0;
+    state.keys = {};
+    state.touchDir = null;
+    startStage(0);
+
+    el.resultBtns.classList.remove('hidden');
+    el.endedMsg.classList.add('hidden');
+    showScreen('play');
+
+    state.running = true;
+    state.lastTime = performance.now();
+    state.rafId = requestAnimationFrame(loop);
+  }
+  el.btnStart.addEventListener('click', startGame);
+
+  function stopLoop(){
+    state.running = false;
+    if(state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = null;
+  }
+
+  function endGame(victory){
+    stopLoop();
+    el.resultBtns.classList.remove('hidden');
+    el.endedMsg.classList.add('hidden');
+    el.resultEmoji.textContent = victory ? '🏆' : '💥';
+    if(victory){
+      el.resultText.textContent = '미로 3단계를 모두 탈출했습니다!';
+    } else {
+      el.resultText.textContent = state.lives <= 0 ? '생명을 모두 잃었습니다' : '제한시간을 초과했습니다';
+    }
+    el.resultStats.textContent = '도달 스테이지 ' + (state.stageIndex + 1) + '/' + STAGE_CONFIGS.length + ' · 점수 ' + state.score + '점';
+    showScreen('result');
+  }
+
+  el.btnReplay.addEventListener('click', startGame);
+  el.btnQuit.addEventListener('click', function(){
+    el.resultBtns.classList.add('hidden');
+    el.endedMsg.classList.remove('hidden');
+  });
+  el.btnNewGame.addEventListener('click', backToMenu);
+
+  /* ---------- 이동 처리 ---------- */
+  function currentHeldDirection(){
+    if(state.touchDir) return state.touchDir;
+    if(state.keys.ArrowUp || state.keys.KeyW) return 'N';
+    if(state.keys.ArrowDown || state.keys.KeyS) return 'S';
+    if(state.keys.ArrowLeft || state.keys.KeyA) return 'W';
+    if(state.keys.ArrowRight || state.keys.KeyD) return 'E';
+    return null;
+  }
+
+  function tryMove(dir){
+    var cell = state.grid[state.player.r][state.player.c];
+    if(cell.walls[dir]) return; // 벽에 막혀 이동 불가
+    var delta = DIR_DELTA[dir];
+    state.moving = true;
+    state.moveProgress = 0;
+    state.moveFrom = { r:state.player.r, c:state.player.c };
+    state.moveTo = { r:state.player.r + delta.dr, c:state.player.c + delta.dc };
+    state.facing = dir;
+  }
+
+  function finishMove(){
+    state.player.r = state.moveTo.r;
+    state.player.c = state.moveTo.c;
+    state.moving = false;
+    state.moveProgress = 0;
+    resolveCellInteractions();
+  }
+
+  function updateMovement(dt){
+    if(state.moving){
+      state.moveProgress += dt / MOVE_DURATION_S;
+      if(state.moveProgress >= 1) finishMove();
+      return;
+    }
+    var dir = currentHeldDirection();
+    if(!dir){ state.lastDir = null; return; }
+    var repeatMs = state.player.slowTimer > 0 ? MOVE_REPEAT_MS * 2.2 : MOVE_REPEAT_MS;
+    if(dir !== state.lastDir){
+      state.lastDir = dir;
+      state.moveRepeatTimer = repeatMs;
+      tryMove(dir);
+    } else {
+      state.moveRepeatTimer -= dt * 1000;
+      if(state.moveRepeatTimer <= 0){
+        state.moveRepeatTimer = repeatMs;
+        tryMove(dir);
+      }
+    }
+  }
+
+  function getPlayerPixelPos(){
+    if(state.moving){
+      var from = cellCenter(state.moveFrom.r, state.moveFrom.c);
+      var to = cellCenter(state.moveTo.r, state.moveTo.c);
+      var t = Math.min(1, state.moveProgress);
+      return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+    }
+    return cellCenter(state.player.r, state.player.c);
+  }
+
+  /* ---------- 칸 상호작용(함정/아이템/출구) ---------- */
+  function applyPenalty(kind, amount){
+    if(kind === 'time'){
+      state.timeLeft = Math.max(0, state.timeLeft - amount);
+    } else if(kind === 'life'){
+      state.lives -= amount;
+    }
+    playBeep(180, 0.15);
+  }
+
+  function triggerTrap(trap){
+    if(trap.kind === 'spike') applyPenalty('time', 5);
+    else if(trap.kind === 'pit') applyPenalty('life', 1);
+    else if(trap.kind === 'swamp'){ state.player.slowTimer = 2500; playBeep(140, 0.2); }
+  }
+
+  function pickupItem(item){
+    if(item.kind === 'time') state.timeLeft = Math.min(99, state.timeLeft + 10);
+    else if(item.kind === 'weapon') state.player.weaponCharges++;
+    else if(item.kind === 'magic') state.player.magicCharges++;
+    else if(item.kind === 'hint') state.player.hintCharges++;
+    else if(item.kind === 'key'){ state.player.hasKey = true; playBeep(760, 0.18); }
+    state.score += 20;
+    playBeep(660, 0.12);
+  }
+
+  function resolveCellInteractions(){
+    var r = state.player.r, c = state.player.c;
+    for(var i = state.items.length - 1; i >= 0; i--){
+      if(state.items[i].r === r && state.items[i].c === c){
+        pickupItem(state.items[i]);
+        state.items.splice(i, 1);
+      }
+    }
+    if(state.magicFreezeTimer <= 0){
+      for(var j = state.traps.length - 1; j >= 0; j--){
+        if(state.traps[j].r === r && state.traps[j].c === c){
+          triggerTrap(state.traps[j]);
+          state.traps.splice(j, 1);
+        }
+      }
+    }
+    if(r === state.exitCell.r && c === state.exitCell.c){
+      if(state.player.hasKey) onStageClear();
+      else { state.exitLockedFlash = 500; playBeep(200, 0.15); }
+    }
+  }
+
+  function useMagic(){
+    if(state.phase !== 'play' || state.player.magicCharges <= 0) return;
+    state.player.magicCharges--;
+    state.magicFreezeTimer = 5000;
+    playBeep(880, 0.25);
+  }
+  el.btnMagic.addEventListener('click', useMagic);
+  el.btnMagic.addEventListener('touchstart', function(e){ e.preventDefault(); useMagic(); }, { passive:false });
+
+  function useHint(){
+    if(state.phase !== 'play' || state.player.hintCharges <= 0) return;
+    state.player.hintCharges--;
+    state.hintPath = bfsPath(state.grid, state.player.r, state.player.c, state.exitCell.r, state.exitCell.c);
+    state.hintTimer = 3000;
+    playBeep(990, 0.15);
+  }
+  el.btnHint.addEventListener('click', useHint);
+  el.btnHint.addEventListener('touchstart', function(e){ e.preventDefault(); useHint(); }, { passive:false });
+
+  /* ---------- 적 ---------- */
+  function updateEnemies(dt){
+    if(state.magicFreezeTimer > 0) return; // 마법으로 무력화된 동안은 멈춰있음
+    state.enemies.forEach(function(en){
+      en.moveTimer -= dt * 1000;
+      if(en.moveTimer <= 0){
+        en.moveTimer = 550 + Math.random() * 400;
+        var cell = state.grid[en.r][en.c];
+        var openDirs = ['N', 'E', 'S', 'W'].filter(function(d){ return !cell.walls[d]; });
+        if(openDirs.length){
+          var d = openDirs[Math.floor(Math.random() * openDirs.length)];
+          en.r += DIR_DELTA[d].dr;
+          en.c += DIR_DELTA[d].dc;
+        }
+      }
+    });
+  }
+
+  function checkEnemyCollision(){
+    if(state.magicFreezeTimer > 0 || state.player.invincible > 0) return;
+    for(var i = state.enemies.length - 1; i >= 0; i--){
+      var en = state.enemies[i];
+      if(en.r === state.player.r && en.c === state.player.c){
+        if(state.player.weaponCharges > 0){
+          state.player.weaponCharges--;
+          state.score += 30;
+          playBeep(520, 0.2);
+          state.enemies.splice(i, 1);
+        } else {
+          applyPenalty('life', 1);
+          state.player.invincible = 1200;
+        }
+        break;
+      }
+    }
+  }
+
+  /* ---------- 스테이지 진행 ---------- */
+  function onStageClear(){
+    state.phase = 'clear';
+    state.bannerTimer = 1500;
+    state.score += 100;
+    playBeep(1200, 0.3);
+  }
+
+  function onGameOver(){
+    if(state.phase !== 'play') return;
+    state.phase = 'gameover';
+    state.bannerTimer = 1200;
+    playBeep(120, 0.4);
+  }
+
+  function updatePhase(dt){
+    if(state.phase === 'clear' || state.phase === 'gameover'){
+      state.bannerTimer -= dt * 1000;
+      if(state.bannerTimer <= 0){
+        if(state.phase === 'clear'){
+          if(state.stageIndex >= STAGE_CONFIGS.length - 1) endGame(true);
+          else startStage(state.stageIndex + 1);
+        } else {
+          endGame(false);
+        }
+      }
+    }
+  }
+
+  /* ---------- 입력 처리 ---------- */
+  window.addEventListener('keydown', function(e){
+    state.keys[e.code] = true;
+    if(e.code === 'Space' && !e.repeat){ e.preventDefault(); useMagic(); }
+    if(e.code === 'KeyH' && !e.repeat){ useHint(); }
+  });
+  window.addEventListener('keyup', function(e){ state.keys[e.code] = false; });
+
+  function bindDpadButton(btn, dir){
+    function start(e){ e.preventDefault(); state.touchDir = dir; }
+    function end(e){ e.preventDefault(); if(state.touchDir === dir) state.touchDir = null; }
+    btn.addEventListener('mousedown', start);
+    btn.addEventListener('touchstart', start, { passive:false });
+    btn.addEventListener('mouseup', end);
+    btn.addEventListener('mouseleave', end);
+    btn.addEventListener('touchend', end, { passive:false });
+    btn.addEventListener('touchcancel', end, { passive:false });
+  }
+  bindDpadButton(el.dpadUp, 'N');
+  bindDpadButton(el.dpadDown, 'S');
+  bindDpadButton(el.dpadLeft, 'W');
+  bindDpadButton(el.dpadRight, 'E');
+
+  /* ---------- HUD ---------- */
+  function updateHud(){
+    var cfg = STAGE_CONFIGS[state.stageIndex];
+    var hearts = '❤'.repeat(Math.max(0, state.lives));
+    el.hud.textContent =
+      'STAGE ' + (state.stageIndex + 1) + '/' + STAGE_CONFIGS.length + ' · ' + STAGE_VISUAL[cfg.theme].name + ' · ' + state.score + '점\n' +
+      '⏱ ' + Math.ceil(state.timeLeft) + '초  ' + hearts + '\n' +
+      '🗡' + state.player.weaponCharges + '  ⚡' + state.player.magicCharges + '  🗺' + state.player.hintCharges + '  ' + (state.player.hasKey ? '🔑열림' : '🔒잠김');
+  }
+
+  /* ---------- 그리기 ---------- */
+  function drawBackground(theme){
+    var v = STAGE_VISUAL[theme];
+    var grad = ctx.createLinearGradient(0, 0, 0, el.canvas.height);
+    grad.addColorStop(0, v.bgTop);
+    grad.addColorStop(1, v.bgBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, el.canvas.width, el.canvas.height);
+    ctx.fillStyle = v.floor;
+    for(var r = 0; r < state.grid.length; r++){
+      for(var c = 0; c < state.grid[0].length; c++){
+        ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
+      }
+    }
+  }
+
+  function drawMazeWalls(theme){
+    ctx.strokeStyle = STAGE_VISUAL[theme].wall;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    for(var r = 0; r < state.grid.length; r++){
+      for(var c = 0; c < state.grid[0].length; c++){
+        var cell = state.grid[r][c];
+        var x = c * CELL, y = r * CELL;
+        if(cell.walls.N){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + CELL, y); ctx.stroke(); }
+        if(cell.walls.W){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + CELL); ctx.stroke(); }
+        if(cell.walls.S){ ctx.beginPath(); ctx.moveTo(x, y + CELL); ctx.lineTo(x + CELL, y + CELL); ctx.stroke(); }
+        if(cell.walls.E){ ctx.beginPath(); ctx.moveTo(x + CELL, y); ctx.lineTo(x + CELL, y + CELL); ctx.stroke(); }
+      }
+    }
+  }
+
+  function drawDecor(){
+    state.decor.forEach(function(pos){
+      var p = cellCenter(pos.r, pos.c);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = '#5c940d';
+      ctx.fillRect(-1.5, 2, 3, 6);
+      ctx.fillStyle = '#40c057';
+      ctx.beginPath();
+      ctx.moveTo(0, -8); ctx.lineTo(6, 4); ctx.lineTo(-6, 4);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawExit(){
+    var p = cellCenter(state.exitCell.r, state.exitCell.c);
+    var locked = !state.player.hasKey;
+    var flashing = state.exitLockedFlash > 0;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.globalAlpha = 0.7 + 0.3 * Math.sin(state.time * 0.006);
+    ctx.fillStyle = flashing ? '#e03131' : (locked ? '#868e96' : '#ffd43b');
+    ctx.beginPath();
+    for(var i = 0; i < 5; i++){
+      var a = (Math.PI * 2 / 5) * i - Math.PI / 2;
+      var x = Math.cos(a) * CELL * 0.32, y = Math.sin(a) * CELL * 0.32;
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    if(locked && !flashing){
+      ctx.globalAlpha = 1;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🔒', 0, 1);
+    }
+    ctx.restore();
+  }
+
+  function drawTraps(){
+    state.traps.forEach(function(t){
+      var p = cellCenter(t.r, t.c);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if(t.kind === 'spike'){
+        ctx.fillStyle = '#e03131';
+        for(var i = -1; i <= 1; i++){
+          ctx.beginPath();
+          ctx.moveTo(i * 6 - 3, 6); ctx.lineTo(i * 6, -7); ctx.lineTo(i * 6 + 3, 6);
+          ctx.closePath(); ctx.fill();
+        }
+      } else if(t.kind === 'pit'){
+        var g = ctx.createRadialGradient(0, 0, 1, 0, 0, CELL * 0.35);
+        g.addColorStop(0, '#000'); g.addColorStop(1, '#3a3a3a');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(0, 0, CELL * 0.32, CELL * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+      } else if(t.kind === 'swamp'){
+        ctx.fillStyle = '#5c940d';
+        ctx.beginPath(); ctx.ellipse(0, 0, CELL * 0.34, CELL * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8bc34a';
+        ctx.beginPath(); ctx.arc(-4, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4, 3, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawItems(){
+    state.items.forEach(function(it){
+      var p = cellCenter(it.r, it.c);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath(); ctx.arc(0, 0, CELL * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ITEM_RING[it.kind]; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, CELL * 0.34, 0, Math.PI * 2); ctx.stroke();
+      if(it.kind === 'weapon'){
+        ctx.strokeStyle = '#495057'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5, 5); ctx.lineTo(5, -5); ctx.stroke();
+        ctx.strokeStyle = '#8d6e63';
+        ctx.beginPath(); ctx.moveTo(-6, 6); ctx.lineTo(-3, 3); ctx.stroke();
+      } else if(it.kind === 'time'){
+        ctx.strokeStyle = '#1c86e0'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -4); ctx.moveTo(0, 0); ctx.lineTo(3, 1); ctx.stroke();
+      } else if(it.kind === 'magic'){
+        ctx.fillStyle = '#f08c00';
+        ctx.beginPath();
+        ctx.moveTo(-2, -7); ctx.lineTo(3, -1); ctx.lineTo(0, -1); ctx.lineTo(2, 7); ctx.lineTo(-4, 0); ctx.lineTo(-1, 0);
+        ctx.closePath(); ctx.fill();
+      } else if(it.kind === 'hint'){
+        ctx.fillStyle = '#495057';
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, 1);
+      } else if(it.kind === 'key'){
+        ctx.strokeStyle = '#f4b400'; ctx.fillStyle = '#f4b400';
+        ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-4, -3, 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-1, -1); ctx.lineTo(6, 6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(3, 3); ctx.lineTo(2, 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5, 5); ctx.lineTo(4, 7); ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawEnemies(){
+    var frozen = state.magicFreezeTimer > 0;
+    state.enemies.forEach(function(en){
+      var p = cellCenter(en.r, en.c);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = frozen ? 0.4 : 1;
+      ctx.fillStyle = '#7048e8';
+      ctx.beginPath();
+      ctx.arc(0, -2, CELL * 0.3, Math.PI, 0);
+      ctx.lineTo(CELL * 0.3, CELL * 0.28);
+      ctx.lineTo(CELL * 0.12, CELL * 0.16);
+      ctx.lineTo(0, CELL * 0.28);
+      ctx.lineTo(-CELL * 0.12, CELL * 0.16);
+      ctx.lineTo(-CELL * 0.3, CELL * 0.28);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-5, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function drawPlayer(){
+    var pos = getPlayerPixelPos();
+    if(state.player.invincible > 0 && Math.floor(state.time / 80) % 2 === 0) return;
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.fillStyle = '#fff9db';
+    ctx.strokeStyle = '#495057';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, CELL * 0.32, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#343a40';
+    ctx.beginPath(); ctx.arc(-4, -3, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(4, -3, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHintPath(){
+    if(state.hintTimer <= 0 || !state.hintPath.length) return;
+    ctx.save();
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = '#ffd43b';
+    state.hintPath.forEach(function(cell){
+      var p = cellCenter(cell.r, cell.c);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function drawFog(){
+    if(STAGE_CONFIGS[state.stageIndex].theme !== 'eerie') return;
+    var p = getPlayerPixelPos();
+    // 안개는 분위기만 살짝 내는 정도로: 반경을 크게, 최대 어둠도 절반 수준으로 옅게 유지해 벽이 항상 보이게 함
+    var g = ctx.createRadialGradient(p.x, p.y, CELL * 3.2, p.x, p.y, CELL * 8);
+    g.addColorStop(0, 'rgba(10,4,16,0)');
+    g.addColorStop(0.65, 'rgba(10,4,16,0.22)');
+    g.addColorStop(1, 'rgba(10,4,16,0.48)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, el.canvas.width, el.canvas.height);
+  }
+
+  function drawBanner(){
+    if(state.phase !== 'clear' && state.phase !== 'gameover') return;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(0, el.canvas.height / 2 - 26, el.canvas.width, 52);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 18px "Malgun Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var text = state.phase === 'clear' ? ('🎉 STAGE ' + (state.stageIndex + 1) + ' CLEAR!') : '💥 게임 오버';
+    ctx.fillText(text, el.canvas.width / 2, el.canvas.height / 2);
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, el.canvas.width, el.canvas.height);
+    var theme = STAGE_CONFIGS[state.stageIndex].theme;
+    drawBackground(theme);
+    drawMazeWalls(theme);
+    drawDecor();
+    drawExit();
+    drawTraps();
+    drawItems();
+    drawEnemies();
+    drawHintPath();
+    drawPlayer();
+    drawFog();
+    drawBanner();
+  }
+
+  /* ---------- 메인 루프 ---------- */
+  function update(dt){
+    state.time += dt * 1000;
+    if(state.phase === 'play'){
+      state.timeLeft -= dt;
+      if(state.timeLeft <= 0){ state.timeLeft = 0; onGameOver(); }
+      if(state.player.invincible > 0) state.player.invincible -= dt * 1000;
+      if(state.player.slowTimer > 0) state.player.slowTimer -= dt * 1000;
+      if(state.magicFreezeTimer > 0) state.magicFreezeTimer -= dt * 1000;
+      if(state.hintTimer > 0) state.hintTimer -= dt * 1000;
+      if(state.exitLockedFlash > 0) state.exitLockedFlash -= dt * 1000;
+      updateMovement(dt);
+      updateEnemies(dt);
+      checkEnemyCollision();
+      if(state.lives <= 0) onGameOver();
+    }
+    updatePhase(dt);
+    updateHud();
+  }
+
+  function loop(ts){
+    if(!state.running) return;
+    var dt = Math.min(0.05, (ts - state.lastTime) / 1000 || 0);
+    state.lastTime = ts;
+    // 예기치 못한 오류로 화면이 멈춰버리지 않도록, 루프 도중 예외가 나면 안전하게 결과 화면으로 종료함
+    try{
+      update(dt);
+      draw();
+    } catch(err){
+      console.error('미로 탈출 게임 루프 오류로 게임을 종료합니다:', err);
+      endGame(false);
+      return;
+    }
+    state.rafId = requestAnimationFrame(loop);
+  }
+
+  /* ---------- 초기 화면 ---------- */
+  showScreen('menu');
+
+})();
+</script>
+</body>
+</html>
