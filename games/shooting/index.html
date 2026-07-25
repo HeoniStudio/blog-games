@@ -1378,6 +1378,9 @@
     // 적 총알 vs 플레이어
     for(var k = state.enemyBullets.length - 1; k >= 0; k--){
       var eb = state.enemyBullets[k];
+      // hitPlayer()가 목숨을 잃을 때 state.enemyBullets를 새 배열로 교체하므로,
+      // 같은 프레임에 여러 총알이 맞으면 이후 반복에서 eb가 undefined가 될 수 있음
+      if(!eb) continue;
       var target = state.players.find(function(p){
         return !p.down && p.invincible <= 0 && circleHit(eb.x, eb.y, eb.r, p.x, p.y, p.r);
       });
