@@ -31,4 +31,4 @@ There is no build system, package manager, linter, or test suite. Everything is 
 
 ## Deployment
 
-GitHub Pages serves from `main` / root. URLs are `https://euiheonjeong.github.io/blog-games/` (portal) and `.../games/<name>/` (a game). Tistory embeds use an `<iframe>` with `width="100%" height="600"` and `max-width:500px` (full snippet in README.md).
+GitHub Pages serves from `main` / root. URLs are `https://heonistudio.github.io/blog-games/` (portal) and `.../games/<name>/` (a game). Tistory embeds use an `<iframe>` with `width="100%" height="600"` and `max-width:500px` (full snippet in README.md).

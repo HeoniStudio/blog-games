@@ -4,7 +4,7 @@
 
 앱 설치도, 회원가입도 필요 없습니다. 링크만 누르면 PC와 모바일에서 바로 플레이할 수 있는 미니게임을 모았습니다. 틈새 시간에 잠깐씩 즐겨보세요!
 
-👉 **틈새 놀이터 바로가기: https://euiheonjeong.github.io/blog-games/**
+👉 **틈새 놀이터 바로가기: https://heonistudio.github.io/blog-games/**
 
 ![틈새 놀이터 포털 화면](screenshots/portal-start.png)
 
@@ -20,7 +20,7 @@ AI와 붙는 1인 모드와 친구와 한 기기로 즐기는 로컬 2인 대전
 |---|---|
 | ![틱택토 시작 화면](screenshots/tictactoe-start.png) | ![틱택토 플레이 화면](screenshots/tictactoe-play.png) |
 
-🔗 https://euiheonjeong.github.io/blog-games/games/tictactoe/
+🔗 https://heonistudio.github.io/blog-games/games/tictactoe/
 
 ---
 
@@ -32,7 +32,7 @@ AI와 붙는 1인 모드와 친구와 한 기기로 즐기는 로컬 2인 대전
 |---|---|
 | ![카드 매칭 시작 화면](screenshots/memorymatch-start.png) | ![카드 매칭 플레이 화면](screenshots/memorymatch-play.png) |
 
-🔗 https://euiheonjeong.github.io/blog-games/games/memorymatch/
+🔗 https://heonistudio.github.io/blog-games/games/memorymatch/
 
 ---
 
@@ -44,7 +44,7 @@ AI와 붙는 1인 모드와 친구와 한 기기로 즐기는 로컬 2인 대전
 |---|---|
 | ![비행 슈팅 시작 화면](screenshots/shooting-start.png) | ![비행 슈팅 플레이 화면](screenshots/shooting-play.png) |
 
-🔗 https://euiheonjeong.github.io/blog-games/games/shooting/
+🔗 https://heonistudio.github.io/blog-games/games/shooting/
 
 ---
 
@@ -56,7 +56,7 @@ AI와 붙는 1인 모드와 친구와 한 기기로 즐기는 로컬 2인 대전
 |---|---|
 | ![미로 탈출 시작 화면](screenshots/maze-start.png) | ![미로 탈출 플레이 화면](screenshots/maze-play.png) |
 
-🔗 https://euiheonjeong.github.io/blog-games/games/maze/
+🔗 https://heonistudio.github.io/blog-games/games/maze/
 
 ---
 

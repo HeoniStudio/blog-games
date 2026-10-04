@@ -28,8 +28,8 @@ Settings → Pages → Source: `Deploy from a branch` → Branch: `main` / `/(ro
 
 배포 후 URL 형식:
 ```
-포털(전체 목록): https://euiheonjeong.github.io/blog-games/
-개별 게임:      https://euiheonjeong.github.io/blog-games/games/<게임이름>/
+포털(전체 목록): https://heonistudio.github.io/blog-games/
+개별 게임:      https://heonistudio.github.io/blog-games/games/<게임이름>/
 ```
 
 ## 티스토리 삽입 방법
@@ -37,7 +37,7 @@ Settings → Pages → Source: `Deploy from a branch` → Branch: `main` / `/(ro
 글쓰기 에디터를 HTML 모드로 전환 후 아래 형식으로 삽입:
 
 ```html
-<iframe src="https://euiheonjeong.github.io/blog-games/games/<게임이름>/"
+<iframe src="https://heonistudio.github.io/blog-games/games/<게임이름>/"
   width="100%" height="600" style="border:none; max-width:500px; display:block; margin:0 auto;">
 </iframe>
 ```

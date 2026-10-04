@@ -1,7 +1,7 @@
 # 비행 슈팅
 
 - 경로: `games/shooting/index.html`
-- 배포 URL: https://euiheonjeong.github.io/blog-games/games/shooting/
+- 배포 URL: https://heonistudio.github.io/blog-games/games/shooting/
 
 | 시작 화면 | 플레이 화면 |
 |---|---|

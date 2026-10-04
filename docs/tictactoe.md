@@ -1,7 +1,7 @@
 # 틱택토 대전
 
 - 경로: `games/tictactoe/index.html`
-- 배포 URL: https://euiheonjeong.github.io/blog-games/games/tictactoe/
+- 배포 URL: https://heonistudio.github.io/blog-games/games/tictactoe/
 
 | 시작 화면 | 플레이 화면 |
 |---|---|

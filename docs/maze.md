@@ -1,7 +1,7 @@
 # 미로 탈출
 
 - 경로: `games/maze/index.html`
-- 배포 URL: https://euiheonjeong.github.io/blog-games/games/maze/
+- 배포 URL: https://heonistudio.github.io/blog-games/games/maze/
 
 | 시작 화면 | 플레이 화면 |
 |---|---|

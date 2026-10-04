@@ -1,7 +1,7 @@
 # 기억력 카드 매칭
 
 - 경로: `games/memorymatch/index.html`
-- 배포 URL: https://euiheonjeong.github.io/blog-games/games/memorymatch/
+- 배포 URL: https://heonistudio.github.io/blog-games/games/memorymatch/
 
 | 시작 화면 | 플레이 화면 |
 |---|---|
