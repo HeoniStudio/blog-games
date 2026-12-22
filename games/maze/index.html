@@ -247,6 +247,7 @@
   .ended-msg{ text-align:center; font-size:0.95rem; color:var(--sub); padding:20px 0; }
 
   .hidden{ display:none !important; }
+  .damage-notice{min-height:1.4em;text-align:center;font-size:0.82rem;line-height:1.4;color:#c92a2a;font-weight:750;margin:2px 0;}
 </style>
 </head>
 <body>
@@ -266,7 +267,7 @@
       <b>조작 방법</b><br>
       방향키·WASD 또는 화면의 방향 버튼(D패드)으로 미로를 이동해 반짝이는 별(⭐) 출구를 찾아 탈출하세요.<br>
       출구는 잠겨 있어요! 🔑열쇠를 먼저 먹어야 출구가 열립니다.<br>
-      스테이지마다 제한시간 60초, 생명은 하트(❤)로 표시돼요. 함정을 밟거나 적과 부딪혀도 시간이나 생명이 줄어들 뿐, 그 자리에서 바로 실패하지는 않아요.<br>
+      스테이지마다 제한시간 60초, 생명은 하트(❤)로 표시돼요. 함정이나 적과 부딪히면 시간 또는 생명이 줄고, 생명이나 시간이 0이 되면 실패해요.<br>
       <b>아이템 사용법</b><br>
       🗡 무기 : 따로 누를 필요 없이, 들고 있으면 적과 부딪혔을 때 자동으로 적을 물리쳐요.<br>
       ⏱ 시간 : 먹는 즉시 +10초 충전.<br>
@@ -280,6 +281,7 @@
   <!-- 게임 플레이 화면 -->
   <section class="card hidden" id="screen-play">
     <div class="hud" id="hud"></div>
+    <div id="damage-notice" class="damage-notice" role="status" aria-live="polite"></div>
     <div class="canvas-wrap" id="canvas-wrap">
       <canvas id="game-canvas" width="286" height="390"></canvas>
     </div>
@@ -364,6 +366,7 @@
     canvasWrap: document.getElementById('canvas-wrap'),
     canvas: document.getElementById('game-canvas'),
     hud: document.getElementById('hud'),
+    damageNotice: document.getElementById('damage-notice'),
     dpadUp: document.querySelector('.dpad-up'),
     dpadDown: document.querySelector('.dpad-down'),
     dpadLeft: document.querySelector('.dpad-left'),
@@ -412,7 +415,10 @@
     decor: [],
     magicFreezeTimer: 0,
     hintTimer: 0,
-    hintPath: []
+    hintPath: [],
+    enemyContacts: new Set(),
+    damageNotice: '',
+    damageNoticeTimer: 0
   };
 
   /* ---------- 화면 전환 ---------- */
@@ -604,6 +610,9 @@
     state.hintTimer = 0;
     state.hintPath = [];
     state.exitLockedFlash = 0;
+    state.enemyContacts.clear();
+    state.damageNotice = '';
+    state.damageNoticeTimer = 0;
     placeStageContent(cfg);
     state.phase = 'play';
     state.bannerTimer = 0;
@@ -716,12 +725,17 @@
   }
 
   /* ---------- 칸 상호작용(함정/아이템/출구) ---------- */
-  function applyPenalty(kind, amount){
+  function applyPenalty(kind, amount, source){
     if(kind === 'time'){
       state.timeLeft = Math.max(0, state.timeLeft - amount);
+      state.damageNotice = (source || '함정') + ' · 시간 -' + amount + '초';
     } else if(kind === 'life'){
-      state.lives -= amount;
+      state.lives = Math.max(0, state.lives - amount);
+      // A life-losing trap still costs one heart; enemy protection prevents a stacked hit in the same encounter.
+      state.player.invincible = Math.max(state.player.invincible, 2400);
+      state.damageNotice = (source || '함정') + ' · 생명 -' + amount + ' (남은 ' + state.lives + '❤)';
     }
+    state.damageNoticeTimer = 2400;
     playBeep(180, 0.15);
   }
 
@@ -757,6 +771,8 @@
         }
       }
     }
+    // A terminal trap cannot turn into a stage clear in the same frame.
+    if(state.lives <= 0 || state.timeLeft <= 0){ onGameOver(); return; }
     if(r === state.exitCell.r && c === state.exitCell.c){
       if(state.player.hasKey) onStageClear();
       else { state.exitLockedFlash = 500; playBeep(200, 0.15); }
@@ -800,22 +816,47 @@
     });
   }
 
+  // A contact is an encounter, not a timer tick. Keep identities until they separate.
   function checkEnemyCollision(){
-    if(state.magicFreezeTimer > 0 || state.player.invincible > 0) return;
-    for(var i = state.enemies.length - 1; i >= 0; i--){
-      var en = state.enemies[i];
-      if(en.r === state.player.r && en.c === state.player.c){
-        if(state.player.weaponCharges > 0){
-          state.player.weaponCharges--;
-          state.score += 30;
-          playBeep(520, 0.2);
-          state.enemies.splice(i, 1);
-        } else {
-          applyPenalty('life', 1);
-          state.player.invincible = 1200;
-        }
-        break;
+    if(state.phase !== 'play') return;
+    var overlaps = state.enemies.filter(function(en){
+      return en.r === state.player.r && en.c === state.player.c;
+    });
+    state.enemyContacts = new Set(overlaps.filter(function(en){ return state.enemyContacts.has(en); }));
+    if(state.magicFreezeTimer > 0) return;
+    var fresh = overlaps.filter(function(en){ return !state.enemyContacts.has(en); });
+    if(!fresh.length) return;
+    if(state.player.invincible > 0){
+      // An encounter begun during protection does not deal a delayed hit on expiry.
+      fresh.forEach(function(en){ state.enemyContacts.add(en); });
+      return;
+    }
+    var en = fresh[fresh.length - 1];
+    if(state.player.weaponCharges > 0){
+      state.player.weaponCharges--;
+      state.score += 30;
+      playBeep(520, 0.2);
+      state.enemies.splice(state.enemies.indexOf(en), 1);
+    } else {
+      // Simultaneous overlap consumes one heart only. A genuinely new encounter can hit later.
+      fresh.forEach(function(other){ state.enemyContacts.add(other); });
+      applyPenalty('life', 1, '적 충돌');
+      // Move the offending enemy back one legal corridor cell; never teleport the player.
+      var cell = state.grid[en.r][en.c];
+      var retreat = ['N','E','S','W'].map(function(dir){
+        var delta = DIR_DELTA[dir];
+        return {dir:dir, r:en.r + delta.dr, c:en.c + delta.dc};
+      }).filter(function(pos){
+        return !cell.walls[pos.dir] &&
+          (!state.moving || !state.moveTo || pos.r !== state.moveTo.r || pos.c !== state.moveTo.c) &&
+          !state.enemies.some(function(other){ return other !== en && other.r === pos.r && other.c === pos.c; });
+      });
+      if(retreat.length){
+        var pos = retreat[0];
+        en.r = pos.r;
+        en.c = pos.c;
       }
+      en.moveTimer = Math.max(en.moveTimer, 1200);
     }
   }
 
@@ -939,8 +980,10 @@
     var hearts = '❤'.repeat(Math.max(0, state.lives));
     el.hud.textContent =
       'STAGE ' + (state.stageIndex + 1) + '/' + STAGE_CONFIGS.length + ' · ' + STAGE_VISUAL[cfg.theme].name + ' · ' + state.score + '점\n' +
-      '⏱ ' + Math.ceil(state.timeLeft) + '초  ' + hearts + '\n' +
+      '⏱ ' + Math.ceil(state.timeLeft) + '초  ' + (hearts || '0❤') + ' (' + state.lives + '/' + START_LIVES + ')\n' +
       '🗡' + state.player.weaponCharges + '  ⚡' + state.player.magicCharges + '  🗺' + state.player.hintCharges + '  ' + (state.player.hasKey ? '🔑열림' : '🔒잠김');
+    var notice = state.damageNoticeTimer > 0 ? state.damageNotice : '';
+    if(el.damageNotice.textContent !== notice) el.damageNotice.textContent = notice;
   }
 
   /* ---------- 그리기 ---------- */
@@ -1108,9 +1151,15 @@
 
   function drawPlayer(){
     var pos = getPlayerPixelPos();
-    if(state.player.invincible > 0 && Math.floor(state.time / 80) % 2 === 0) return;
     ctx.save();
     ctx.translate(pos.x, pos.y);
+    // Protected player remains visible instead of disappearing on alternating frames.
+    if(state.player.invincible > 0){
+      ctx.strokeStyle = '#74c0fc';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, CELL * 0.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = Math.floor(state.time / 120) % 2 === 0 ? 0.65 : 1;
+    }
     ctx.fillStyle = '#fff9db';
     ctx.strokeStyle = '#495057';
     ctx.lineWidth = 2;
@@ -1178,18 +1227,24 @@
   /* ---------- 메인 루프 ---------- */
   function update(dt){
     state.time += dt * 1000;
+    if(state.damageNoticeTimer > 0) state.damageNoticeTimer -= dt * 1000;
     if(state.phase === 'play'){
-      state.timeLeft -= dt;
-      if(state.timeLeft <= 0){ state.timeLeft = 0; onGameOver(); }
-      if(state.player.invincible > 0) state.player.invincible -= dt * 1000;
-      if(state.player.slowTimer > 0) state.player.slowTimer -= dt * 1000;
-      if(state.magicFreezeTimer > 0) state.magicFreezeTimer -= dt * 1000;
-      if(state.hintTimer > 0) state.hintTimer -= dt * 1000;
-      if(state.exitLockedFlash > 0) state.exitLockedFlash -= dt * 1000;
-      updateMovement(dt);
-      updateEnemies(dt);
-      checkEnemyCollision();
-      if(state.lives <= 0) onGameOver();
+      state.timeLeft = Math.max(0, state.timeLeft - dt);
+      if(state.timeLeft <= 0 || state.lives <= 0) onGameOver();
+      else {
+        if(state.player.invincible > 0) state.player.invincible = Math.max(0, state.player.invincible - dt * 1000);
+        if(state.player.slowTimer > 0) state.player.slowTimer -= dt * 1000;
+        if(state.magicFreezeTimer > 0) state.magicFreezeTimer -= dt * 1000;
+        if(state.hintTimer > 0) state.hintTimer -= dt * 1000;
+        if(state.exitLockedFlash > 0) state.exitLockedFlash -= dt * 1000;
+        updateMovement(dt);
+        if(state.phase === 'play' && (state.lives <= 0 || state.timeLeft <= 0)) onGameOver();
+        if(state.phase === 'play'){
+          updateEnemies(dt);
+          checkEnemyCollision();
+          if(state.lives <= 0) onGameOver();
+        }
+      }
     }
     updatePhase(dt);
     updateHud();
