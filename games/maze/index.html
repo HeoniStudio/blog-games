@@ -169,6 +169,8 @@
   .dpad-right{ grid-area:right; }
   .dpad-down{ grid-area:down; }
   .dpad-btn{
+    touch-action:none;
+    user-select:none;
     width:44px; height:44px;
     border-radius:10px;
     border:2px solid var(--line);
@@ -581,6 +583,7 @@
   }
 
   function startStage(index){
+    releaseDpad();
     state.stageIndex = index;
     var cfg = STAGE_CONFIGS[index];
     state.grid = generateMaze(cfg.cols, cfg.rows);
@@ -611,7 +614,6 @@
     state.lives = START_LIVES;
     state.score = 0;
     state.keys = {};
-    state.touchDir = null;
     startStage(0);
 
     el.resultBtns.classList.remove('hidden');
@@ -625,6 +627,7 @@
   el.btnStart.addEventListener('click', startGame);
 
   function stopLoop(){
+    resetInput();
     state.running = false;
     if(state.rafId) cancelAnimationFrame(state.rafId);
     state.rafId = null;
@@ -846,22 +849,84 @@
   }
 
   /* ---------- 입력 처리 ---------- */
+  function isTextControl(target){
+    return !!(target && (target.isContentEditable ||
+      (typeof target.closest === 'function' &&
+        target.closest('input, textarea, select, [role="textbox"], [role="combobox"], [role="spinbutton"], [role="slider"]'))));
+  }
+
+  var MOVE_KEYS = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'];
   window.addEventListener('keydown', function(e){
-    state.keys[e.code] = true;
-    if(e.code === 'Space' && !e.repeat){ e.preventDefault(); useMagic(); }
-    if(e.code === 'KeyH' && !e.repeat){ useHint(); }
+    // Outside the active game, keys retain their native browser behaviour.
+    if(!state.running || state.phase !== 'play' || e.defaultPrevented ||
+       e.isComposing || e.ctrlKey || e.metaKey || e.altKey || isTextControl(e.target)) return;
+
+    if(MOVE_KEYS.indexOf(e.code) !== -1){
+      e.preventDefault();
+      state.keys[e.code] = true;
+    } else if(e.code === 'Space'){
+      // Preserve native activation of focused buttons and links.
+      if(e.target && typeof e.target.closest === 'function' &&
+         e.target.closest('button, a[href], [role="button"]')) return;
+      e.preventDefault();
+      if(!e.repeat) useMagic();
+    } else if(e.code === 'KeyH'){
+      e.preventDefault();
+      if(!e.repeat) useHint();
+    }
   });
-  window.addEventListener('keyup', function(e){ state.keys[e.code] = false; });
+  window.addEventListener('keyup', function(e){
+    if(MOVE_KEYS.indexOf(e.code) !== -1) state.keys[e.code] = false;
+  });
+
+  var activePointer = null;
+  var activeButton = null;
+
+  function releaseDpad(){
+    var button = activeButton, id = activePointer;
+    activeButton = null;
+    activePointer = null;
+    state.touchDir = null;
+    if(button && button.hasPointerCapture(id)) button.releasePointerCapture(id);
+  }
+
+  function resetInput(){
+    releaseDpad();
+    state.keys = {};
+  }
+
+  window.addEventListener('blur', resetInput);
+  window.addEventListener('pagehide', resetInput);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) resetInput();
+  });
 
   function bindDpadButton(btn, dir){
-    function start(e){ e.preventDefault(); state.touchDir = dir; }
-    function end(e){ e.preventDefault(); if(state.touchDir === dir) state.touchDir = null; }
-    btn.addEventListener('mousedown', start);
-    btn.addEventListener('touchstart', start, { passive:false });
-    btn.addEventListener('mouseup', end);
-    btn.addEventListener('mouseleave', end);
-    btn.addEventListener('touchend', end, { passive:false });
-    btn.addEventListener('touchcancel', end, { passive:false });
+    btn.addEventListener('pointerdown', function(e){
+      if(!state.running || state.phase !== 'play' || activeButton || e.button !== 0) return;
+      e.preventDefault();
+      btn.setPointerCapture(e.pointerId);
+      activePointer = e.pointerId;
+      activeButton = btn;
+      state.touchDir = dir;
+      if(!state.moving){
+        state.lastDir = dir;
+        state.moveRepeatTimer = MOVE_REPEAT_MS * (state.player.slowTimer > 0 ? 2.2 : 1);
+        tryMove(dir);
+      }
+    });
+    function end(e){
+      if(activeButton === btn && e.pointerId === activePointer) releaseDpad();
+    }
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('lostpointercapture', end);
+    btn.addEventListener('pointermove', function(e){
+      if(activeButton !== btn || e.pointerId !== activePointer) return;
+      var box = btn.getBoundingClientRect();
+      if(e.clientX < box.left || e.clientX >= box.right ||
+         e.clientY < box.top || e.clientY >= box.bottom) releaseDpad();
+    });
   }
   bindDpadButton(el.dpadUp, 'N');
   bindDpadButton(el.dpadDown, 'S');
