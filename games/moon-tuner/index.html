@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달빛 조율점 · 밤 기차역</title><link rel="stylesheet" href="station.css">
+<main><header><a href="../../index.html">← 게임 목록</a><button id="sound" aria-pressed="false">소리 꺼짐</button></header>
+<h1>달빛 조율점 <span aria-hidden="true">☾</span></h1>
+<div class="rail" aria-label="완성한 마디" id="ticket"></div>
+<section id="work"><div class="heading"><h2 id="scene"></h2><span id="count"></span></div>
+<p>손잡이를 돌려 위 악보와 같은 모양을 만드세요.</p>
+<section class="paper" aria-label="조율대"><div class="line"><strong>목표 악보</strong><button id="listen">▷ 목표 듣기</button></div>
+<div id="target" class="row"></div><h3>현재 음통</h3><div id="current" class="row"></div><div id="handles"></div>
+<p id="preview"></p></section>
+<div class="tools"><button id="undo">↶ 되감기</button><button id="hint">힌트</button><button id="reset">마디 재시작</button></div>
+</section>
+<section id="final" hidden><h2>첫차가 떠납니다</h2><p id="total"></p><button id="song">▷ 전체 곡 듣기</button><button id="again">처음부터 도전</button></section>
+<p role="status" id="status"></p><button id="next" hidden></button>
+</main><script src="station.js"></script></html>
