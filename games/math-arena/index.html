@@ -107,7 +107,10 @@ function resize(){
  W=Math.max(320,r.width);H=Math.max(160,r.height);
  canvas.width=Math.max(1,Math.round(r.width*scale));canvas.height=Math.max(1,Math.round(r.height*scale));ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const remap=o=>{const rad=o.r||16;o.x=clamp(o.x/oldW*W,rad,W-rad);o.y=clamp(o.y/oldH*H,rad,H-rad)};
- for(const g of hazards){g.center=clamp(g.center/(g.axis==='x'?oldW:oldH)*(g.axis==='x'?W:H),0,g.axis==='x'?W:H);g.width=Math.min(g.cap,(g.axis==='x'?W:H)*.25)}if(spawnMark)remap(spawnMark);for(const e of enemies)if(e.type==='cannon'&&e.locked){e.tx=e.tx/oldW*W;e.ty=e.ty/oldH*H}for(const b of enemyShots)if(b.kind==='shell'){b.tx=b.tx/oldW*W;b.ty=b.ty/oldH*H;b.vx=(b.tx-b.x/oldW*W)/Math.max(.01,b.life);b.vy=(b.ty-b.y/oldH*H)/Math.max(.01,b.life)}remap(player);[enemies,bullets,enemyShots,sparks,rings,potions,clouds].forEach(list=>list.forEach(remap));
+ for(const g of hazards){g.center=clamp(g.center/(g.axis==='x'?oldW:oldH)*(g.axis==='x'?W:H),0,g.axis==='x'?W:H);g.width=Math.min(g.cap,(g.axis==='x'?W:H)*.25)}if(spawnMark)remap(spawnMark);for(const e of enemies)if(e.type==='cannon'&&e.locked){e.tx=e.tx/oldW*W;e.ty=e.ty/oldH*H}remap(player);[enemies,bullets,enemyShots,sparks,rings,potions,clouds].forEach(list=>list.forEach(remap));
+ // A resize may stretch the remaining flight path. Keep the fixed normalized impact point,
+ // never shorten remaining reaction time, and cap the remapped velocity at 360px/s.
+ for(const b of enemyShots)if(b.kind==='shell'){b.tx=b.tx/oldW*W;b.ty=b.ty/oldH*H;const dx=b.tx-b.x,dy=b.ty-b.y,dist=Math.hypot(dx,dy);b.life=Math.max(b.life,dist/360,.001);b.vx=dx/b.life;b.vy=dy/b.life}
 }
 new ResizeObserver(resize).observe(canvas);resize();
 function resetInput(){keys.clear();mouse.down=false;mouse.id=null;for(const [obj,id] of [[move,'moveStick'],[aim,'aimStick']]){obj.id=null;obj.x=0;obj.y=0;$(id).querySelector('.thumb').style.transform='translate(0,0)'}}
