@@ -353,11 +353,13 @@ function moveEnemy(e,angle,travel){e.x=clamp(e.x+Math.cos(angle)*travel,e.r,W-e.
 function cannonUpdate(e,dt,towards,distance){
  if(e.action==='load'){
   e.timer-=dt;
-  if(e.timer<=.85&&!e.locked){e.tx=player.x;e.ty=player.y;if(Math.hypot(e.tx-e.x,e.ty-e.y)>400||Math.max(e.tx-17,W-17-e.tx,e.ty-17,H-17-e.ty)<65){e.action='guard';e.cooldown=.4;return}e.locked=true;e.angle=Math.atan2(e.ty-e.y,e.tx-e.x)}
+  if(e.timer<=.85&&!e.locked){e.tx=player.x;e.ty=player.y;if(Math.hypot(e.tx-e.x,e.ty-e.y)>400||Math.max(e.tx-17,W-17-e.tx,e.ty-17,H-17-e.ty)<65){e.action='guard';e.cooldown=.4;return}e.locked=true;e.angle=Math.atan2(e.ty-e.y,e.tx-e.x);
+   // The visible lock begins on this frame; do not charge its partial time retroactively.
+   e.timer=.85;return}
   if(e.timer<=0){
    if(hazards.length||stageTime<shellSafetyUntil||enemyShots.some(p=>p.kind==='shell')){e.action='guard';e.cooldown=.6;e.locked=false;return}
    const sx=e.x,sy=e.y,dist=Math.hypot(e.tx-sx,e.ty-sy),travel=Math.max(.35,dist/360);
-   enemyShots.push({kind:'shell',x:sx,y:sy,tx:e.tx,ty:e.ty,vx:(e.tx-sx)/travel,vy:(e.ty-sy)/travel,life:travel,damage:22});
+   enemyShots.push({kind:'shell',x:sx,y:sy,tx:e.tx,ty:e.ty,vx:(e.tx-sx)/travel,vy:(e.ty-sy)/travel,life:travel,damage:22,justFired:true});
    e.action='guard';e.cooldown=2.8;e.locked=false;
   }
  }else{e.angle=towards;if(distance>400)moveEnemy(e,towards,e.speed*dt);
@@ -411,7 +413,10 @@ function update(dt,now){
   for(const e of [...enemies]){if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+4){let amount=b.damage;if(e.type==='boss'&&b.id){const prior=e.volleyHits.get(b.id)||0;amount=Math.min(amount,Math.max(0,b.cap-prior));if(amount>0&&hitEnemy(e,amount,Math.atan2(-b.vy,-b.vx)))e.volleyHits.set(b.id,prior+amount);if(e.volleyHits.size>100)e.volleyHits.delete(e.volleyHits.keys().next().value)}else hitEnemy(e,amount,Math.atan2(-b.vy,-b.vx));bullets.splice(i,1);break}}
  }
  for(let i=enemyShots.length-1;i>=0;i--){
-  const b=enemyShots[i];if(quizGrace>0)continue;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  const b=enemyShots[i];if(quizGrace>0)continue;
+  // A shell is created at the end of the lock interval. Its flight starts next frame.
+  if(b.kind==='shell'&&b.justFired){b.justFired=false;continue}
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(b.kind==='shell'){if(b.life<=0){enemyShots.splice(i,1);shellSafetyUntil=stageTime+.45;rings.push({x:b.tx,y:b.ty,r:52,life:.45,max:.45,color:'#ff9d67'});burst(b.tx,b.ty,'#ffb16d',16);if(Math.hypot(player.x-b.tx,player.y-b.ty)<=52+13)damage(b.damage);if(state!=='play')return}continue}
   if(b.life<=0||b.x<0||b.y<0||b.x>W||b.y>H){enemyShots.splice(i,1);continue}
   if(Math.hypot(b.x-player.x,b.y-player.y)<15){enemyShots.splice(i,1);damage(b.damage);if(state!=='play')return}
