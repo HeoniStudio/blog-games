@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숫자 톡톡 | 틈새놀이터</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#233b3d;background:#fcf7ed;font-weight:600;--teal:#205e62}
+*{box-sizing:border-box}body{margin:0;padding:12px;min-height:100dvh;background:radial-gradient(ellipse at 25% 5%,#fff 0,transparent 45%),#fcf7ed}
+main{width:min(100%,480px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:8px}a{color:var(--teal);text-decoration:none;font-size:14px}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #155e75;outline-offset:2px}h1{font-size:clamp(25px,6vw,38px);line-height:1.15;margin:10px 0 4px;letter-spacing:-.06em}p{margin:6px 0;font-size:14px;line-height:1.5}small{font-size:11px;color:#536b68;letter-spacing:.05em}
+.tag{font-size:11px;background:#d1ece0;padding:6px 10px;border-radius:99px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}.stat{padding:9px 12px;background:white;border:1px solid #d7e1d7;border-radius:15px;box-shadow:0 3px 0 #eee5d6}.stat b{display:block;font-size:clamp(18px,5vw,28px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat span{font-size:11px;color:#405c58}.queue{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e4eee5;padding:8px 12px;border-radius:15px;margin-bottom:10px}.queue-pair{display:flex;align-items:center;gap:9px}.mini{width:44px;height:44px;display:grid;place-items:center;font-size:24px;border-radius:10px;font-weight:900;box-shadow:0 3px 0 #0002}.mini.next{width:36px;height:36px;font-size:19px;opacity:.9}.board-wrap{position:relative}.board{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px;background:#c9dbd1;border-radius:19px;padding:8px;box-shadow:0 5px 0 #aabeae}
+.cell{height:auto;aspect-ratio:1;min-height:44px;border:0;border-radius:11px;background:#f5faf5;box-shadow:inset 0 2px 4px #afc2b333;position:relative;color:#254b45;font-size:clamp(22px,6vw,42px);font-weight:900;line-height:1;min-width:0;padding:0;transition:background-color .12s}.cell[data-n="0"]:hover{background:#fff}.cell:not([data-n="0"]){box-shadow:0 3px 0 #405d4433}.cell[aria-disabled="true"]{cursor:default}.board.busy .cell{cursor:wait}.cell:focus-visible{z-index:2}.cell[data-n="0"]::after{content:"+";font-size:20px;color:#8aa59b;opacity:.7}
+[data-n="1"]{background:#bee7d6;color:#184c3c}[data-n="2"]{background:#c9d9f6;color:#243d75}[data-n="3"]{background:#ffd6a3;color:#6d370b}[data-n="4"]{background:#edc9ee;color:#533369}[data-n="5"]{background:#f7bfc2;color:#6b2537}[data-n="6"]{background:#a6dbdf;color:#174e59}[data-n="7"]{background:#345b73;color:white}[data-n="8"]{background:#71538a;color:white}[data-n="9"]{background:#955326;color:white}[data-high="true"]{background:#264c44;color:#fff1bb}
+.actions{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:12px 0}.actions button,.modal button{border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:#205e62;color:white}.actions button{background:#fff;color:#205e62;border:1px solid #aac0b5}.note{font-size:13px;color:#365e52;min-height:20px;flex:1;overflow-wrap:anywhere}.combo{font-weight:900;color:#8c460b}.tutorial{background:#fff9e9;border:1px solid #e6d8ba;border-radius:14px;padding:10px;margin-top:8px}.example{display:flex;gap:5px;align-items:center;font-size:15px;margin-top:5px}.example i{font-style:normal;font-weight:900;background:#bee7d6;color:#184c3c;padding:5px 10px;border-radius:7px}.example i:last-child{background:#c9d9f6;color:#243d75}.overlay{position:fixed;inset:0;background:#203e3977;display:grid;place-items:center;padding:12px;z-index:5}.overlay[hidden]{display:none}.modal{width:min(100%,365px);background:#fffcf5;border-radius:22px;padding:18px;max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 15px 80px #203e3944}.modal h2{margin:4px 0 8px}.modal button{width:100%;margin-top:8px}.modal .secondary{background:#e1ebe2;color:#205e62}.fx{position:absolute;z-index:3;pointer-events:none;display:grid;place-items:center;border-radius:11px;font-size:clamp(22px,6vw,42px);font-weight:900}.spark{position:absolute;pointer-events:none;width:7px;height:7px;border-radius:50%;background:#d98936;z-index:4}.float-score{position:absolute;pointer-events:none;color:#8c3a0a;font-size:24px;font-weight:900;text-shadow:0 1px white;z-index:4;white-space:nowrap}
+@media(min-width:570px) and (max-height:550px){main{width:min(100%,730px);display:grid;grid-template-columns:minmax(250px,1fr) minmax(250px,1fr);column-gap:20px;align-items:start}header{grid-column:1/-1}.intro,.stats,.queue,.tutorial,.actions{grid-column:1}.board-wrap{grid-column:2;grid-row:2/7}.board{gap:4px;padding:5px}.cell{border-radius:8px}.stats{margin:6px 0}.queue{margin-bottom:4px}.tutorial{padding:5px}.actions{margin:5px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<main>
+<header><a href="../../index.html">← 틈새놀이터</a><span class="tag">숫자 퍼즐</span></header>
+<section class="intro"><small>NUMBER POP</small><h1>숫자 톡톡</h1><p>세 개를 모아, 더 큰 숫자로!</p></section>
+<section class="stats" aria-label="점수"><div class="stat"><span>현재 점수</span><b id="score">0</b></div><div class="stat"><span>최고 점수</span><b id="best">0</b></div><div class="stat"><span>최고 블록</span><b id="highest">–</b></div></section>
+<section class="queue"><div class="queue-pair"><div><small>현재</small><div class="mini" id="current" data-n="1">1</div></div><span aria-hidden="true">→</span><div><small>다음</small><div class="mini next" id="next" data-n="1">1</div></div></div><div><small>연쇄 합체</small><div class="combo" id="combo">0 COMBO</div></div></section>
+<div class="board-wrap" id="wrap"><div id="board" class="board" aria-label="숫자 퍼즐 게임판"></div></div>
+<div class="actions"><div class="note" id="note" role="status" aria-live="polite">빈칸을 골라 첫 숫자를 놓으세요.</div><button id="reset">새 게임</button></div>
+<section class="tutorial"><b>게임 방법</b><p>빈칸에 숫자를 놓아요. 같은 숫자 3개 이상이 가로·세로로 이어지면 다음 숫자로 변해요!</p><div class="example" aria-label="1 세 개가 2 하나로 합체"><i>1</i><i>1</i><i>1</i> → <i>2</i></div><p>PC에서는 방향키로 칸을 고르고 Enter 또는 Space로 놓을 수 있어요. 빈칸이 없으면 게임 끝! 최고 점수는 이 브라우저에 저장돼요.</p></section>
+</main>
+<div id="overlay" class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">숫자 톡톡에 오신 걸 환영해요!</h2><p id="modal-text">같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!</p><button id="confirm">게임 시작</button><button id="cancel" class="secondary" hidden>계속하기</button></section></div>
+<script>
+"use strict";
+const SIZE=5;
+function groupAt(board,index){
+ const n=board[index]; if(!n)return [];
+ const seen=new Set([index]), queue=[index];
+ for(let i=0;i<queue.length;i++){const p=queue[i],r=Math.floor(p/SIZE),c=p%SIZE;
+ const near=[r>0?p-SIZE:-1,r<SIZE-1?p+SIZE:-1,c>0?p-1:-1,c<SIZE-1?p+1:-1];
+ for(const j of near) if(j>=0&&!seen.has(j)&&board[j]===n){seen.add(j);queue.push(j);}}
+ return queue;
+}
+function resolveTurn(board,index,value){
+ if(!Number.isInteger(index)||index<0||index>=25||board[index]!==0||!Number.isInteger(value)||value<1||value>3)return null;
+ const b=board.slice(),stages=[];b[index]=value;const placed=b.slice();let score=0,chain=0;
+ for(;;){const ids=groupAt(b,index);if(ids.length<3)break;const before=b.slice(),level=b[index]+1;for(const i of ids)b[i]=0;b[index]=level;chain++;const points=ids.length*level*chain;score+=points;stages.push({ids,before,after:b.slice(),index,level,points,chain});}
+ return {board:b,placed,stages,score,chain,over:b.every(Boolean)};
+}
+function nextNumber(turnIndex,rng=Math.random){if(turnIndex<3)return 1;const r=rng();return r<.6?1:r<.9?2:3;}
+const $=id=>document.getElementById(id), boardEl=$("board"),wrap=$("wrap"),cells=[];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const KEY="heoni-number-pop-best-v1";let best=0;
+try{const raw=localStorage.getItem(KEY);if(raw!==null){const n=Number(raw);if(Number.isSafeInteger(n)&&n>=0)best=n;}}catch{}
+let board=Array(25).fill(0),score=0,shown=0,highest=0,turn=0,current=1,next=1,combo=0,started=false,over=false,busy=false,token=0,cursor=0,modal="start",animations=new Set(),effects=new Set(),timers=new Set(),raf=0;
+function paint(el,n){el.dataset.n=String(n);el.dataset.high=String(n>=10);el.textContent=n?String(n):"";}
+function render(b=board){b.forEach((n,i)=>{paint(cells[i],n);cells[i].setAttribute("aria-label",Math.floor(i/5+1)+"행 "+(i%5+1)+"열, "+(n?"숫자 "+n:"빈 칸"));cells[i].setAttribute("aria-disabled",String(!!n||busy||over));});boardEl.classList.toggle("busy",busy);}
+function hud(){ $("score").textContent=String(shown);$("best").textContent=String(best);$("highest").textContent=highest?String(highest):"–";$("combo").textContent=combo+" COMBO";paint($("current"),current);paint($("next"),next);}
+function focusCell(i){cursor=i;cells.forEach((c,j)=>c.tabIndex=j===i?0:-1);cells[i].focus({preventScroll:true});}
+for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="cell";b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>{focusCell(i);place(i);});b.addEventListener("focus",()=>{cursor=i;cells.forEach((c,j)=>c.tabIndex=j===i?0:-1);});boardEl.append(b);cells.push(b);}
+boardEl.addEventListener("keydown",e=>{const offsets={ArrowLeft:cursor%5>0?-1:0,ArrowRight:cursor%5<4?1:0,ArrowUp:cursor>=5?-5:0,ArrowDown:cursor<20?5:0};if(Object.hasOwn(offsets,e.key)){e.preventDefault();focusCell(cursor+offsets[e.key]);}});
+function saveBest(){if(score<=best)return;best=score;try{localStorage.setItem(KEY,String(best));}catch{}}
+function wait(ms,t){return new Promise(resolve=>{if(t!==token||!ms){resolve();return;}const item={id:0,resolve};item.id=setTimeout(()=>{timers.delete(item);resolve();},ms);timers.add(item);});}
+function animation(el,frames,duration,t){if(t!==token||reduced.matches||!el.animate)return;const a=el.animate(frames,{duration,easing:"ease-out"});animations.add(a);a.finished.catch(()=>{}).finally(()=>animations.delete(a));}
+function fx(el){wrap.append(el);effects.add(el);return el;}
+function removeFx(el){el.remove();effects.delete(el);}
+function clearMotion(){token++;for(const a of animations)a.cancel();animations.clear();for(const e of effects)e.remove();effects.clear();for(const o of timers){clearTimeout(o.id);o.resolve();}timers.clear();cancelAnimationFrame(raf);}
+function rect(i){const r=cells[i].getBoundingClientRect(),p=wrap.getBoundingClientRect();return {left:r.left-p.left,top:r.top-p.top,width:r.width,height:r.height};}
+function position(el,r){Object.assign(el.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});}
+function countTo(value,t,duration=220){const from=shown,start=performance.now();cancelAnimationFrame(raf);function tick(now){if(t!==token)return;const f=Math.min(1,(now-start)/duration);shown=Math.round(from+(value-from)*f);$("score").textContent=String(shown);if(f<1)raf=requestAnimationFrame(tick);}if(reduced.matches){shown=value;hud();}else raf=requestAnimationFrame(tick);}
+function particles(i,t){const r=rect(i);for(let j=0;j<6;j++){const el=fx(document.createElement("span"));el.className="spark";el.style.left=(r.left+r.width/2)+"px";el.style.top=(r.top+r.height/2)+"px";const angle=j*Math.PI/3;animation(el,[{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+Math.cos(angle)*r.width*.8+"px,"+Math.sin(angle)*r.height*.8+"px) scale(.3)",opacity:0}],300,t);wait(300,t).then(()=>removeFx(el));}}
+function floatPoints(i,points,t){const r=rect(i),el=fx(document.createElement("span"));el.className="float-score";el.style.left=(r.left+r.width*.25)+"px";el.style.top=r.top+"px";el.textContent="+"+points;animation(el,[{transform:"translateY(0)",opacity:1},{transform:"translateY(-30px)",opacity:0}],400,t);wait(400,t).then(()=>removeFx(el));}
+function showModal(type){modal=type;$("overlay").hidden=false;$("cancel").hidden=type!=="reset";$("modal-title").textContent=type==="over"?"게임 오버!":type==="reset"?"새 게임을 시작할까요?":"숫자 톡톡에 오신 걸 환영해요!";$("modal-text").textContent=type==="over"?"점수 "+score+"점 · 최고 점수 "+best+"점. 다시 도전해 보세요!":type==="reset"?"현재 진행은 사라지지만 최고 점수는 유지돼요.":"같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!";$("confirm").textContent=type==="reset"?"새 게임 시작":type==="over"?"다시 하기":"게임 시작";$("confirm").focus();}
+function hideModal(){modal=null;$("overlay").hidden=true;}
+function newGame(){clearMotion();board=Array(25).fill(0);score=shown=highest=turn=combo=0;current=nextNumber(0);next=nextNumber(1);busy=over=false;started=true;hideModal();render();hud();$("note").textContent="빈칸을 골라 첫 숫자를 놓으세요.";focusCell(0);}
+function finish(interrupted=true){if(interrupted)clearMotion();busy=false;shown=score;render();hud();if(over){$("note").textContent="빈칸이 없어 게임이 끝났어요.";showModal("over");}else $("note").textContent=combo>1?combo+"연쇄! 멋진 합체예요.":combo===1?"톡! 숫자가 커졌어요.":"다음 숫자를 놓으세요.";}
+async function place(i){
+ if(!started||busy||over||modal||board[i]!==0)return;
+ const result=resolveTurn(board,i,current);if(!result)return;
+ clearMotion();busy=true;const t=token,oldScore=score;board=result.board;score+=result.score;highest=Math.max(highest,...board);combo=result.chain;over=result.over;turn++;current=next;next=nextNumber(turn+1);saveBest();
+ if(reduced.matches){finish();return;}
+ render(result.placed);animation(cells[i],[{transform:"scale(.75)"},{transform:"scale(1.06)",offset:.6},{transform:"scale(1)"}],200,t);hud();
+ await wait(result.stages.length?120:200,t);if(t!==token)return;
+ let running=0;
+ for(const s of result.stages){
+ if(t!==token)return;const short=result.stages.length>2,travel=short?Math.min(180,Math.floor(410/result.stages.length)):180,pop=short?Math.min(160,Math.floor(300/result.stages.length)):160;
+ const destination=rect(i),ghosts=[];
+ for(const j of s.ids){if(j===i)continue;const r=rect(j),el=fx(document.createElement("span"));el.className="fx";paint(el,s.before[j]);position(el,r);ghosts.push(el);paint(cells[j],0);animation(el,[{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(destination.left-r.left)+"px,"+(destination.top-r.top)+"px) scale(.2)",opacity:0}],travel,t);}
+ await wait(travel,t);if(t!==token)return;ghosts.forEach(removeFx);render(s.after);animation(cells[i],[{transform:"scale(1)"},{transform:"scale(1.18)",offset:.45},{transform:"scale(1)"}],pop,t);particles(i,t);floatPoints(i,s.points,t);running+=s.points;countTo(oldScore+running,t);$("combo").textContent=s.chain+" COMBO"+(s.chain>1?"!":"");
+ await wait(pop,t);
+ }
+ if(t===token){if(result.stages.length)await wait(Math.min(60,Math.max(0,850-120-result.stages.length*340)),t);if(t===token)finish(false);}
+}
+$("reset").addEventListener("click",()=>{if(!started||over){newGame();return;}if(busy)finish();if(!over)showModal("reset");});
+$("confirm").addEventListener("click",newGame);$("cancel").addEventListener("click",()=>{if(modal==="reset"){hideModal();focusCell(cursor);}});
+document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"&&modal==="reset"){hideModal();focusCell(cursor);}if(e.key==="Tab"){e.preventDefault();if(modal==="reset"&&document.activeElement===$("confirm"))$("cancel").focus();else $("confirm").focus();}});
+document.addEventListener("visibilitychange",()=>{if(busy)finish();});window.addEventListener("resize",()=>{if(busy)finish();});reduced.addEventListener?.("change",()=>{if(busy)finish();});
+render();hud();showModal("start");
+</script>
+</body></html>
