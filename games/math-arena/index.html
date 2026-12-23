@@ -71,8 +71,8 @@
 .poison-btn:disabled{opacity:.5}
 @media (pointer:coarse),(max-width:720px){.status{min-height:48px;padding:1px 3px 2px;gap:2px 5px}#shieldText{font-size:10px}.poison-btn{font-size:11px;padding:4px 5px;max-width:88px}}
 @media (orientation:landscape) and (max-height:560px) and (pointer:coarse){.status{min-height:45px}.poison-btn{font-size:10px}}
-/* Learning feedback remains within the dialog and keeps the resume button visible. */
-.dialog{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;min-height:0;overflow:auto}.result-dialog{overflow:hidden}.learn-summary{min-height:0;overflow:auto;margin:4px 0 8px;border:1px solid #50605e;border-radius:8px;padding:6px 9px;text-align:left;flex:1 1 auto}.learn-summary p{font-size:12px;margin:2px 0;line-height:1.4}.learn-ops{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}.feedback-content{padding:6px 0}.feedback-content strong{color:var(--gold);font-size:19px}.feedback-content p{margin:5px 0;overflow-wrap:anywhere}.feedback-content .feedback-reward{color:var(--aqua)}.result-dialog .rules{margin:5px 0}.result-dialog .primary{flex-shrink:0}.answer{min-height:44px}.quiz-dialog .primary{flex-shrink:0}
+/* The answer notice is anchored over the HUD, not over the battle controls. */
+.dialog{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;min-height:0;overflow:auto}.result-dialog{overflow:hidden}.learn-summary{min-height:0;overflow:auto;margin:4px 0 8px;border:1px solid #50605e;border-radius:8px;padding:6px 9px;text-align:left;flex:1 1 auto}.learn-summary p{font-size:12px;margin:2px 0;line-height:1.4}.learn-ops{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}.feedback-toast{position:fixed;z-index:9;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,440px);padding:6px 10px;border:1px solid #bba56f;border-radius:9px;background:#172423f5;box-shadow:0 4px 16px #0006;font-size:12px;line-height:1.3;text-align:center;pointer-events:none;user-select:none}.feedback-toast strong{color:var(--gold);font-size:13px}.feedback-toast p{margin:2px 0 0;overflow-wrap:anywhere}.feedback-toast .feedback-reward{color:var(--aqua)}.feedback-toast[data-kind="correct"] strong{color:var(--aqua)}.feedback-toast[data-kind="wrong"] strong,.feedback-toast[data-kind="timeout"] strong{color:var(--red)}@media(max-height:600px),(max-width:720px){.feedback-toast{font-size:11px;padding:4px 7px}.feedback-toast strong{font-size:12px}}.result-dialog .rules{margin:5px 0}.result-dialog .primary{flex-shrink:0}.answer{min-height:44px}.quiz-dialog .primary{flex-shrink:0}
 @media (max-height:420px){.dialog{max-height:calc(100dvh - 12px)}.result-dialog .eyebrow{margin:0 0 2px}.result-dialog h2{font-size:21px;margin:2px 0}.result-dialog #resultText{font-size:11px;margin:2px 0;line-height:1.3}.result-dialog .rules{gap:3px;margin:3px 0}.result-dialog .pill{padding:2px 4px}.learn-summary{margin:3px 0 5px;padding:5px 7px}.learn-summary p,.learn-ops{font-size:11px}}
 </style>
 </head>
@@ -88,8 +88,9 @@
 <section class="arena" aria-label="경기장">
 <canvas id="arenaCanvas" aria-label="수학 콜로세움 전장">이 게임은 Canvas를 지원하는 브라우저가 필요합니다.</canvas>
 </section>
-<div class="overlay" id="startOverlay"><div class="dialog"><div class="eyebrow">FIRST CHALLENGE · 01</div><h2>수학 콜로세움</h2><p>사방에서 몰려오는 검투사를 물리치세요.<br>강해지는 5단계에 도전하세요. 20초마다 수학 퀴즈를 풀고, 정답과 풀이를 확인해 전투를 이어갑니다.</p><div class="rules"><span class="pill">5 스테이지</span><span class="pill">퀴즈 5초</span><span class="pill">보급 11종</span></div><button class="primary" id="start">전투 시작</button><p style="font-size:11px;margin:10px 0 0"><span class="desktopHint">방향키 이동 / 마우스 조준 / 클릭 발사</span><span class="touchhint">왼쪽 이동 / 오른쪽 조준 &amp; 발사</span></p></div></div>
-<div class="overlay" id="quizOverlay" hidden aria-label="수학 퀴즈" role="dialog" aria-modal="true"><div class="dialog quiz-dialog"><div class="quiz-head"><span id="quizTier">⚡ 보급 퀴즈</span><strong id="quizTime">5.0s</strong></div><div class="quiz-progress"><i id="quizFill"></i></div><div class="equation" id="equation"></div><div class="answers" id="answers"></div><p id="quizHint" style="margin:7px 0 0;font-size:11px">무효 보상은 동급·상향 대체 · 전장 정지</p><div id="quizFeedback" class="feedback-content" hidden aria-live="polite"><strong id="feedbackTitle"></strong><p id="feedbackFormula"></p><p id="feedbackExplain"></p><p id="feedbackReward" class="feedback-reward"></p><button type="button" class="primary" id="resumeBattle">전투 계속</button></div></div></div>
+<div class="overlay" id="startOverlay"><div class="dialog"><div class="eyebrow">FIRST CHALLENGE · 01</div><h2>수학 콜로세움</h2><p>사방에서 몰려오는 검투사를 물리치세요.<br>강해지는 5단계에 도전하세요. 20초마다 수학 퀴즈를 풀고, 결과와 풀이를 짧게 확인하고 전투는 바로 이어집니다.</p><div class="rules"><span class="pill">5 스테이지</span><span class="pill">퀴즈 5초</span><span class="pill">보급 11종</span></div><button class="primary" id="start">전투 시작</button><p style="font-size:11px;margin:10px 0 0"><span class="desktopHint">방향키 이동 / 마우스 조준 / 클릭 발사</span><span class="touchhint">왼쪽 이동 / 오른쪽 조준 &amp; 발사</span></p></div></div>
+<div class="overlay" id="quizOverlay" hidden aria-label="수학 퀴즈" role="dialog" aria-modal="true"><div class="dialog quiz-dialog"><div class="quiz-head"><span id="quizTier">⚡ 보급 퀴즈</span><strong id="quizTime">5.0s</strong></div><div class="quiz-progress"><i id="quizFill"></i></div><div class="equation" id="equation"></div><div class="answers" id="answers"></div><p id="quizHint" style="margin:7px 0 0;font-size:11px">무효 보상은 동급·상향 대체 · 전장 정지</p></div></div>
+<div id="quizFeedback" class="feedback-toast" hidden role="status" aria-live="polite"><strong id="feedbackTitle"></strong><p id="feedbackFormula"></p><p id="feedbackExplain"></p><p id="feedbackReward" class="feedback-reward"></p></div>
 <div class="overlay" id="resultOverlay" hidden><div class="dialog result-dialog"><div class="eyebrow" id="resultLabel">RESULT · 01</div><h2 id="resultTitle"></h2><p id="resultText"></p><div class="rules" id="resultStats"></div><section class="learn-summary" aria-label="수학 학습 결과"><p id="learnTotals"></p><div class="learn-ops" id="learnOps"></div><p id="learnAdvice"></p></section><button class="primary" id="restart">다시 하기</button></div></div>
 <div class="controls" id="controls" aria-label="터치 조작"><div class="stick-area"><div class="stick" id="moveStick" aria-label="이동 조이스틱"><div class="thumb"></div></div><span><b>이동</b>드래그</span></div><div class="stick-area"><div class="stick shoot" id="aimStick" aria-label="조준 및 발사 조이스틱"><div class="thumb"></div></div><span><b>조준 · 발사</b>드래그</span></div></div>
 <p class="hint"><span class="desktopHint">방향키로 이동 · 마우스로 조준 · 클릭 또는 길게 눌러 발사</span><span class="touchhint">왼쪽 조이스틱 이동 · 오른쪽 조이스틱 조준과 연속 발사</span> · 20초마다 보급 퀴즈</p>
@@ -100,7 +101,7 @@ const $=id=>document.getElementById(id),canvas=$('arenaCanvas'),ctx=canvas.getCo
 const QUIZ_EVERY=20,QUIZ_LIMIT=5000,PLAYER_SPEED=170;
 const STAGES=[{id:1,name:'검투사',total:22,interval:1.8},{id:2,name:'폭탄병 · 궁수',total:24,interval:1.75},{id:3,name:'철벽 보스',total:1,interval:1},{id:4,name:'함정 회랑',total:18,interval:.6},{id:5,name:'태양의 수호자',total:1,interval:1}];
 const ITEMS=['shield','heal','invincible','maxhp','defense','attack','poison','armor','agility','triple','cleanse'];
-let W=900,H=500,stage=1,TOTAL=22,state='start',player=freshPlayer(),enemies=[],bullets=[],enemyShots=[],sparks=[],rings=[],potions=[],clouds=[],spawned=0,kills=0,totalKills=0,stageWins=0,elapsed=0,spawnIn=0,quizAt=20,quiz=null,correctCount=0,lastFrame=0,fireCooldown=0,noticeUntil=0,hazards=[],wave=0,stageTime=0,nextHazard=5,waveWait=0,spawnMark=null,volleyId=0,quizGrace=0,hazardAxis='y',shellSafetyUntil=0,rewardNotice='',hitGrace=0,learning=freshLearning(),operationBags={},lastQuestionKey='';
+let W=900,H=500,stage=1,TOTAL=22,state='start',player=freshPlayer(),enemies=[],bullets=[],enemyShots=[],sparks=[],rings=[],potions=[],clouds=[],spawned=0,kills=0,totalKills=0,stageWins=0,elapsed=0,spawnIn=0,quizAt=20,quiz=null,correctCount=0,lastFrame=0,fireCooldown=0,noticeUntil=0,feedbackUntil=0,hazards=[],wave=0,stageTime=0,nextHazard=5,waveWait=0,spawnMark=null,volleyId=0,quizGrace=0,hazardAxis='y',shellSafetyUntil=0,rewardNotice='',hitGrace=0,learning=freshLearning(),operationBags={},lastQuestionKey='';
 const keys=new Set(),move={x:0,y:0,id:null},aim={x:0,y:0,id:null},mouse={down:false,id:null};
 function freshLearning(){return Object.fromEntries(['+','−','×','÷'].map(op=>[op,{total:0,correct:0,wrong:0,timeout:0}]))}
 function freshPlayer(){return{x:450,y:250,hp:100,maxHp:100,shield:false,armor:0,angle:0,invincibleUntil:0,defenseUntil:0,attackUntil:0,poison:0,agilityUntil:0,tripleUntil:0}}
@@ -120,7 +121,7 @@ function resize(){
 new ResizeObserver(resize).observe(canvas);resize();
 function resetInput(){keys.clear();mouse.down=false;mouse.id=null;for(const [obj,id] of [[move,'moveStick'],[aim,'aimStick']]){obj.id=null;obj.x=0;obj.y=0;$(id).querySelector('.thumb').style.transform='translate(0,0)'}}
 function beginStage(n){
- resetInput();stage=n;if(n>=4){quizAt=elapsed+QUIZ_EVERY;player.hp=Math.min(player.maxHp,player.hp+20);player.agilityUntil=0;player.tripleUntil=0}hazards=[];wave=0;stageTime=0;nextHazard=5;waveWait=0;spawnMark=null;quizGrace=0;hitGrace=0;hazardAxis='y';shellSafetyUntil=0;TOTAL=STAGES[stage-1].total;player.x=W/2;player.y=H/2;player.angle=0;enemies=[];bullets=[];enemyShots=[];sparks=[];rings=[];potions=[];clouds=[];spawned=0;kills=0;spawnIn=stage===5?1.5:stage===4?.8:stage===3?.85:.4;quiz=null;fireCooldown=0;noticeUntil=0;state='play';
+ resetInput();clearFeedback();stage=n;if(n>=4){quizAt=elapsed+QUIZ_EVERY;player.hp=Math.min(player.maxHp,player.hp+20);player.agilityUntil=0;player.tripleUntil=0}hazards=[];wave=0;stageTime=0;nextHazard=5;waveWait=0;spawnMark=null;quizGrace=0;hitGrace=0;hazardAxis='y';shellSafetyUntil=0;TOTAL=STAGES[stage-1].total;player.x=W/2;player.y=H/2;player.angle=0;enemies=[];bullets=[];enemyShots=[];sparks=[];rings=[];potions=[];clouds=[];spawned=0;kills=0;spawnIn=stage===5?1.5:stage===4?.8:stage===3?.85:.4;quiz=null;fireCooldown=0;noticeUntil=0;state='play';
  $('startOverlay').hidden=true;$('quizOverlay').hidden=true;$('resultOverlay').hidden=true;$('notice').textContent='스테이지 '+stage+' · '+STAGES[stage-1].name;hud();
 }
 function start(){player=freshPlayer();stageWins=0;totalKills=0;elapsed=0;quizAt=QUIZ_EVERY;correctCount=0;learning=freshLearning();operationBags={};lastQuestionKey='';beginStage(1)}
@@ -128,14 +129,15 @@ function hud(){
  $('stageLabel').textContent='ARENA · '+String(stage).padStart(2,'0')+' / 05';
  $('hp').textContent=Math.ceil(player.hp)+' / '+player.maxHp;$('hpFill').style.width=player.hp/player.maxHp*100+'%';$('hpFill').style.background=player.hp/player.maxHp<=.3?'#f38c79':'#79ddd0';
  const boss=enemies.find(e=>e.type==='boss');$('remainingLabel').textContent=stage===3||stage===5?'보스 HP':'남은 적';$('remaining').textContent=(stage===3||stage===5)?(boss?Math.ceil(boss.hp)+' / '+boss.max+(stage===5?' · '+sunPhase(boss)+'/3':''):spawned?'0 / '+(stage===5?100:64):(stage===5?'100 / 100':'64 / 64')):(TOTAL-kills)+' / '+TOTAL;
- $('quizNext').textContent=(state==='quiz'||state==='feedback')?'정지':Math.max(0,Math.ceil(quizAt-elapsed))+'초';
+ $('quizNext').textContent=state==='quiz'?'정지':Math.max(0,Math.ceil(quizAt-elapsed))+'초';
  let buffs=[];if(active(player.invincibleUntil))buffs.push('무적 '+Math.ceil(player.invincibleUntil-elapsed)+'s');if(active(player.defenseUntil))buffs.push('방어 '+Math.ceil(player.defenseUntil-elapsed)+'s');if(active(player.attackUntil))buffs.push('공격×2 '+Math.ceil(player.attackUntil-elapsed)+'s');if(active(player.agilityUntil))buffs.push('민첩 '+Math.ceil(player.agilityUntil-elapsed)+'s');if(active(player.tripleUntil))buffs.push('삼연사 '+Math.ceil(player.tripleUntil-elapsed)+'s');
  $('shieldText').textContent='◇ 방패 '+(player.shield?1:0)+' · 갑옷 '+player.armor+(buffs.length?' · '+buffs.join(' · '):'');
  $('poisonBtn').textContent='독 포션 '+player.poison;$('poisonBtn').disabled=state!=='play'||player.poison===0;
 }
 function announce(msg){$('notice').textContent=msg;noticeUntil=elapsed+3}
+function clearFeedback(){feedbackUntil=0;$('quizFeedback').hidden=true}
 function finish(won){
- resetInput();quiz=null;$('quizOverlay').hidden=true;$('resultOverlay').hidden=false;
+ resetInput();clearFeedback();quiz=null;$('quizOverlay').hidden=true;$('resultOverlay').hidden=false;
  if(won){stageWins=Math.max(stageWins,stage);state=stage<STAGES.length?'between':'result'}else state='result';
  const final=won&&stage===STAGES.length;
  $('resultLabel').textContent=won?(final?'FINAL VICTORY · 05':'VICTORY · STAGE '+String(stage).padStart(2,'0')):'BATTLE OVER · '+String(stage).padStart(2,'0');
@@ -212,8 +214,8 @@ function rewardFor(difficulty){
 }
 function openQuiz(now){
  if(state!=='play')return;
- state='quiz';resetInput();quiz={...makeQuestion(),deadline:now+QUIZ_LIMIT};quizAt+=QUIZ_EVERY;$('answers').hidden=false;$('quizHint').hidden=false;$('quizFeedback').hidden=true;
- $('quizTier').textContent='⚡ '+DIFFICULTY_LABELS[quiz.difficulty];$('equation').textContent=quiz.a+' '+quiz.op+' '+quiz.b+' = ?';$('answers').replaceChildren(...quiz.options.map((v,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';const k=document.createElement('small');k.textContent=i+1;b.append(k,document.createTextNode(v));b.setAttribute('aria-label',String(v));b.addEventListener('click',()=>answer(v));return b}));$('quizOverlay').hidden=false;$('quizTime').textContent='5.0s';$('quizFill').style.width='100%';hud();
+ state='quiz';resetInput();clearFeedback();quiz={...makeQuestion(),deadline:now+QUIZ_LIMIT};quizAt+=QUIZ_EVERY;$('answers').hidden=false;$('quizHint').hidden=false;const question=quiz;
+ $('quizTier').textContent='⚡ '+DIFFICULTY_LABELS[quiz.difficulty];$('equation').textContent=quiz.a+' '+quiz.op+' '+quiz.b+' = ?';$('answers').replaceChildren(...quiz.options.map((v,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';const k=document.createElement('small');k.textContent=i+1;b.append(k,document.createTextNode(v));b.setAttribute('aria-label',String(v));b.addEventListener('click',()=>{if(quiz===question)answer(v)});return b}));$('quizOverlay').hidden=false;$('quizTime').textContent='5.0s';$('quizFill').style.width='100%';hud();
 }
 
 function grantItem(type){
@@ -234,16 +236,16 @@ function grantItem(type){
 function answer(v,now=performance.now()){
  if(state!=='quiz'||!quiz)return;if(now>=quiz.deadline)v=null;
  const q=quiz,right=q.right,ok=v===right,record=learning[q.op],timedOut=v===null;
- state='feedback';quiz=null;resetInput();record.total++;record[ok?'correct':timedOut?'timeout':'wrong']++;
- $('answers').hidden=true;$('quizHint').hidden=true;$('quizFeedback').hidden=false;$('quizTime').textContent='정지';
+ quiz=null;resetInput();record.total++;record[ok?'correct':timedOut?'timeout':'wrong']++;
+ const feedback=$('quizFeedback');feedback.dataset.kind=ok?'correct':timedOut?'timeout':'wrong';
  $('feedbackTitle').textContent=ok?'정답이에요!':timedOut?'시간이 끝났어요':'다시 한번 생각해 봐요';
  $('feedbackFormula').textContent=q.a+' '+q.op+' '+q.b+' = '+right+(ok||timedOut?'':' · 내 답 '+v);
  $('feedbackExplain').textContent=explainQuestion(q);
- if(ok){correctCount++;const reward=rewardFor(q.difficulty);const message=grantItem(reward)+rewardNotice;$('feedbackReward').textContent=message;announce('정답! '+message)}
- else{$('feedbackReward').textContent='보상 없음 · 다음 문제에 다시 도전!';announce((timedOut?'시간 초과':'오답')+' · 정답 '+right)}
- hud();$('resumeBattle').focus({preventScroll:true});
+ if(ok){correctCount++;const reward=rewardFor(q.difficulty);const message=grantItem(reward)+rewardNotice;$('feedbackReward').textContent=message}
+ else{$('feedbackReward').textContent='보상 없음 · 다음 문제에 다시 도전!'}
+ if($('quizOverlay').contains(document.activeElement))document.activeElement.blur();
+ $('quizOverlay').hidden=true;state='play';quizGrace=.5;lastFrame=now;feedbackUntil=elapsed+3;feedback.hidden=false;hud();
 }
-function resumeBattle(){if(state!=='feedback')return;resetInput();$('quizOverlay').hidden=true;state='play';quizGrace=.5;hud()}
 function quizTick(now){if(!quiz)return;const left=Math.max(0,quiz.deadline-now);$('quizTime').textContent=(left/1000).toFixed(1)+'s';$('quizFill').style.width=left/QUIZ_LIMIT*100+'%';if(left<=0)answer(null,now)}
 
 const WAVE_TYPES=['sword','archer','sword','tnt','sword','archer','sword','cannon','archer','tnt','sword','tnt','sword','tnt','cannon','archer','tnt','sword'];
@@ -399,6 +401,7 @@ function enemyUpdate(e,dt){
 }
 function update(dt,now){
  elapsed+=dt;stageTime+=dt;quizGrace=Math.max(0,quizGrace-dt);hitGrace=Math.max(0,hitGrace-dt);if(elapsed+1e-7>=quizAt){elapsed=quizAt;openQuiz(now);return}
+ if(feedbackUntil&&elapsed>=feedbackUntil)clearFeedback();
  if(noticeUntil&&elapsed>=noticeUntil){$('notice').textContent=stage===4?'웨이브 '+Math.max(1,wave)+'/3 · 바닥 주의':'스테이지 '+stage+' · '+STAGES[stage-1].name;noticeUntil=0}
  const dx=(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)+move.x,dy=(keys.has('ArrowDown')?1:0)-(keys.has('ArrowUp')?1:0)+move.y,n=norm(dx,dy);
  player.x=clamp(player.x+n.x*PLAYER_SPEED*(active(player.agilityUntil)?1.25:1)*dt,17,W-17);player.y=clamp(player.y+n.y*PLAYER_SPEED*(active(player.agilityUntil)?1.25:1)*dt,17,H-17);
@@ -484,7 +487,6 @@ function bindStick(id,obj){
 }
 bindStick('moveStick',move);bindStick('aimStick',aim);
 window.addEventListener('keydown',e=>{
- if(state==='feedback'&&(e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();resumeBattle();return}
  if(state==='quiz'&&/^[1-4]$/.test(e.key)&&!e.repeat){e.preventDefault();if(quiz)answer(quiz.options[Number(e.key)-1]);return}
  if(state==='play'&&(e.key==='p'||e.key==='P')&&!e.repeat){e.preventDefault();throwPoison();return}
  if(state==='play'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();keys.add(e.key)}
@@ -492,7 +494,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',resetInput);document.addEventListener('visibilitychange',()=>{resetInput();if(document.hidden)lastFrame=performance.now()});
 
 $('start').addEventListener('click',start);$('restart').addEventListener('click',()=>{if(state==='between')beginStage(stage+1);else start()});
-$('resumeBattle').addEventListener('click',resumeBattle);$('poisonBtn').addEventListener('click',throwPoison);hud();requestAnimationFrame(frame);
+$('poisonBtn').addEventListener('click',throwPoison);hud();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
