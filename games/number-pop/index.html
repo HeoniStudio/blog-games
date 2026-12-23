@@ -50,7 +50,7 @@ try{const raw=localStorage.getItem(KEY);if(raw!==null){const n=Number(raw);if(Nu
 let board=Array(25).fill(0),score=0,shown=0,highest=0,turn=0,current=1,next=1,combo=0,started=false,over=false,busy=false,token=0,cursor=0,modal="start",animations=new Set(),effects=new Set(),timers=new Set(),raf=0;
 function paint(el,n){el.dataset.n=String(n);el.dataset.high=String(n>=10);el.textContent=n?String(n):"";}
 function render(b=board){b.forEach((n,i)=>{paint(cells[i],n);cells[i].setAttribute("aria-label",Math.floor(i/5+1)+"행 "+(i%5+1)+"열, "+(n?"숫자 "+n:"빈 칸"));cells[i].setAttribute("aria-disabled",String(!!n||busy||over));});boardEl.classList.toggle("busy",busy);}
-function hud(){ $("score").textContent=String(shown);$("best").textContent=String(best);$("highest").textContent=highest?String(highest):"–";$("combo").textContent=combo+" COMBO";paint($("current"),current);paint($("next"),next);}
+function hud(){ $("score").textContent=String(shown);$("best").textContent=String(best);$("highest").textContent=highest?String(highest):"–";$("combo").textContent=busy?"0 COMBO":combo+" COMBO"+(combo>1?"!":"");paint($("current"),current);paint($("next"),next);}
 function focusCell(i){cursor=i;cells.forEach((c,j)=>c.tabIndex=j===i?0:-1);cells[i].focus({preventScroll:true});}
 for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="cell";b.tabIndex=i===0?0:-1;b.addEventListener("click",()=>{focusCell(i);place(i);});b.addEventListener("focus",()=>{cursor=i;cells.forEach((c,j)=>c.tabIndex=j===i?0:-1);});boardEl.append(b);cells.push(b);}
 boardEl.addEventListener("keydown",e=>{const offsets={ArrowLeft:cursor%5>0?-1:0,ArrowRight:cursor%5<4?1:0,ArrowUp:cursor>=5?-5:0,ArrowDown:cursor<20?5:0};if(Object.hasOwn(offsets,e.key)){e.preventDefault();focusCell(cursor+offsets[e.key]);}});
@@ -68,7 +68,7 @@ function floatPoints(i,points,t){const r=rect(i),el=fx(document.createElement("s
 function showModal(type){modal=type;$("overlay").hidden=false;$("cancel").hidden=type!=="reset";$("modal-title").textContent=type==="over"?"게임 오버!":type==="reset"?"새 게임을 시작할까요?":"숫자 톡톡에 오신 걸 환영해요!";$("modal-text").textContent=type==="over"?"점수 "+score+"점 · 최고 점수 "+best+"점. 다시 도전해 보세요!":type==="reset"?"현재 진행은 사라지지만 최고 점수는 유지돼요.":"같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!";$("confirm").textContent=type==="reset"?"새 게임 시작":type==="over"?"다시 하기":"게임 시작";$("confirm").focus();}
 function hideModal(){modal=null;$("overlay").hidden=true;}
 function newGame(){clearMotion();board=Array(25).fill(0);score=shown=highest=turn=combo=0;current=nextNumber(0);next=nextNumber(1);busy=over=false;started=true;hideModal();render();hud();$("note").textContent="빈칸을 골라 첫 숫자를 놓으세요.";focusCell(0);}
-function finish(interrupted=true){if(interrupted)clearMotion();busy=false;shown=score;render();hud();if(over){$("note").textContent="빈칸이 없어 게임이 끝났어요.";showModal("over");}else $("note").textContent=combo>1?combo+"연쇄! 멋진 합체예요.":combo===1?"톡! 숫자가 커졌어요.":"다음 숫자를 놓으세요.";}
+function finish(interrupted=true){if(interrupted)clearMotion();cancelAnimationFrame(raf);raf=0;busy=false;shown=score;render();hud();if(over){$("note").textContent="빈칸이 없어 게임이 끝났어요.";showModal("over");}else $("note").textContent=combo>1?combo+"연쇄! 멋진 합체예요.":combo===1?"톡! 숫자가 커졌어요.":"다음 숫자를 놓으세요.";}
 async function place(i){
  if(!started||busy||over||modal||board[i]!==0)return;
  const result=resolveTurn(board,i,current);if(!result)return;
