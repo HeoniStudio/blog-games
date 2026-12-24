@@ -251,17 +251,81 @@
   .home-link:active{ transform:translateY(3px); box-shadow:0 0 0 var(--line); }
 
   .hidden{ display:none !important; }
+
+/* HEONI ARCADE · visual layer (game rules and event handlers unchanged) */
+:root{
+  color-scheme:dark;--bg:#101831;--card:#162440;--text:#f2f6ff;--sub:#c5d3ed;--line:#3e567e;
+  --pink:var(--accent);--pink-dark:var(--accent-shadow);--blue:#65d9ff;--blue-dark:#29769a;
+  --purple:#65e6ad;--purple-dark:#218b6b;--win:#ffe08b;--win-dark:#dca53c;
+}
+html,body{
+  min-height:100%;background:radial-gradient(ellipse at 8% -12%,var(--glow),transparent 52%),radial-gradient(ellipse at 95% 20%,#29416c,transparent 45%),#101831;
+  color:var(--text);font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-rendering:optimizeLegibility;
+}
+#app{width:100%;max-width:720px;min-width:0;padding:12px clamp(9px,2.8vw,22px) 20px;gap:13px;}
+button,a,.diff-option{touch-action:manipulation}
+button:focus-visible,a:focus-visible,.diff-option:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(86px,25%,148px);align-items:center;gap:8px;text-align:left;padding:14px clamp(12px,4vw,24px);border:1px solid #5b759f;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#2d4268 0%,#152644 70%);box-shadow:0 7px 0 #080f2266,0 12px 30px #030a1c45}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 15px,#b0c8ff0d 15px 16px);pointer-events:none}
+.arcade-brand{font-size:10px;letter-spacing:.08em;font-weight:900;color:#bdd5ff;margin:0 0 7px}
+header h1{font-size:clamp(24px,5.8vw,40px);letter-spacing:-.055em;line-height:1.02;color:var(--accent);font-weight:1000;margin:0 0 7px;text-shadow:0 2px 0 var(--accent-shadow)}
+header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;word-break:keep-all}
+.arcade-art{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 2px #080f2277);align-self:center;justify-self:center}
+.card{min-width:0;border:1px solid #52709b;border-radius:20px;padding:clamp(10px,3.2vw,20px);background:linear-gradient(152deg,#263a5c 0%,#192947 46%,#17243f 100%);box-shadow:0 7px 0 #080f2266,0 16px 35px #030a1c22}
+.home-link{min-height:44px;padding:9px 15px;margin:0 auto 5px;background:#12223c;border-color:#5975a0;color:#d9e7ff;box-shadow:0 3px 0 #0c1427;text-decoration:none;justify-self:start;font-size:13px}
+.mode-btn,.start-btn,.result-btns button{min-height:48px;border-radius:13px;border:1px solid #ffebdc88;font-weight:900;color:#13213b;letter-spacing:-.025em}
+.mode-btn{background:linear-gradient(180deg,var(--accent),var(--accent-end));box-shadow:0 4px 0 var(--accent-shadow);margin:0;line-height:1.3;padding:12px 7px}
+.mode-btn.secondary{background:linear-gradient(180deg,#9ce4ff,#61bfff);box-shadow:0 4px 0 #255e95;color:#142643}
+.mode-btn.dimmed{opacity:.5;filter:saturate(.6)}
+.start-btn{min-height:52px;margin:0;background:linear-gradient(180deg,#9ff0bb,#4fd598);border-color:#c0fbd9;box-shadow:0 5px 0 #218b6b;font-size:18px;color:#102f31}
+.start-btn:disabled{opacity:.52}
+.diff-title{font-size:13px;color:#c5d8f8;font-weight:850;letter-spacing:.02em;margin:0 0 8px;text-align:left}
+.diff-options{gap:6px}
+.diff-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:8px 3px;background:#12223c;color:#e0ebff;border-color:#536b92;border-radius:10px;font-weight:800}
+.diff-option.selected{background:var(--accent);color:#14213b;border-color:#fff2cc;box-shadow:0 3px 0 var(--accent-shadow)}
+.diff-option .diff-sub{font-size:11px;color:#bfd1ec}.diff-option.selected .diff-sub{color:#324562}
+.size-wrap,.diff-wrap{margin:0}
+.howto{margin:0;text-align:left;padding:12px 13px;background:#101e35;border:1px solid #435d86;border-left:3px solid var(--accent);border-radius:12px;color:#c6d8f3;line-height:1.65;font-size:13px;word-break:keep-all}
+.howto b{color:var(--accent);font-weight:900}
+.scoreboard{padding:7px 6px;margin-bottom:12px;gap:5px;background:#101e35;border:1px solid #46618a;border-radius:13px}
+.score-item{padding:6px 4px;flex:1;min-width:0;border:1px solid transparent}
+.score-item .label{font-size:clamp(11px,2.9vw,13px);color:#c3d3ed;line-height:1.25}
+.score-item .value{font-size:clamp(21px,4vw,30px);font-weight:1000;line-height:1.12;color:var(--accent);font-variant-numeric:tabular-nums}
+.score-item.o-score .value,.score-item.p2 .value{color:#77d9ff}
+.score-item.active{background:#402e3e;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.score-item.o-score.active,.score-item.p2.active{background:#153d58;border-color:#72d4ff;box-shadow:0 0 0 1px #72d4ff inset}
+.link-btn{min-height:44px;border:1px solid #5c77a0;background:#14243e;color:#c9dcff;padding:8px 15px;border-radius:11px;text-decoration:none;font-weight:750;font-size:13px}
+.in-game-controls{margin-top:10px}
+.result-emoji{display:grid;place-items:center;width:80px;height:80px;margin:8px auto 12px;border:2px solid #fbdd99;border-radius:50%;background:radial-gradient(circle,#665330,#293347);font-size:44px;box-shadow:0 0 20px #ead48422}
+.result-text{font-size:clamp(22px,5vw,32px);font-weight:1000;color:var(--accent);letter-spacing:-.03em;line-height:1.12}
+.result-stats,.ended-msg{color:#c5d4ef;font-size:14px;font-variant-numeric:tabular-nums}
+.result-btns{gap:10px}
+.btn-replay{background:linear-gradient(180deg,var(--accent),var(--accent-end));color:#18223c;box-shadow:0 4px 0 var(--accent-shadow)}
+.btn-mode{background:linear-gradient(180deg,#9ce4ff,#61bfff);color:#142643;box-shadow:0 4px 0 #255e95}
+.btn-quit{background:#12223c;color:#d9e7ff;border:1px solid #5975a0!important;box-shadow:0 4px 0 #0d1729}
+#screen-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#screen-menu>*{grid-column:1/-1}#screen-menu>.mode-btn{grid-column:auto}
+#app:has(#screen-play:not(.hidden)){gap:8px}
+#app:has(#screen-play:not(.hidden)) header{grid-template-columns:1fr;padding:9px 15px;border-radius:13px}
+#app:has(#screen-play:not(.hidden)) header h1{font-size:21px;margin:0;text-shadow:none}
+#app:has(#screen-play:not(.hidden)) header p,#app:has(#screen-play:not(.hidden)) .arcade-brand,#app:has(#screen-play:not(.hidden)) .arcade-art{display:none}
+@media(max-width:360px){#app{padding:8px;gap:9px}.card{padding:10px}.mode-btn{font-size:14px}.howto{font-size:12px}.diff-options{gap:5px}.arcade-brand{font-size:9px}}
+@media(max-height:520px) and (orientation:landscape){#app:has(#screen-play:not(.hidden)) header{padding:5px 10px}#app:has(#screen-play:not(.hidden)) header h1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--accent:#ffad7a;--accent-end:#ff815b;--accent-shadow:#b2573d;--glow:#553667}
+#app{max-width:590px}.board{gap:clamp(5px,1.4vw,9px);max-width:438px;padding:5px;background:#0e192e;border:1px solid #48638a;border-radius:17px;box-shadow:inset 0 3px 9px #070d1b}
+.cell{min-width:0;min-height:0;font-weight:1000;font-family:system-ui,sans-serif;background:linear-gradient(160deg,#30476d,#202f4a);border:1px solid #526990;border-radius:11px;color:#e3f1ff;box-shadow:0 3px 0 #101b2f,inset 0 1px 0 #c4d9ff1b;font-size:clamp(1.5rem,calc(32vw / var(--n,3)),3.4rem)}
+.cell:not(:disabled):hover{background:#415d87;border-color:#b0d4ff}.cell.x{color:#ff9b78;text-shadow:0 2px #7c452f}.cell.o{color:#79dcff;text-shadow:0 2px #215f86}
+.cell.win{background:linear-gradient(160deg,#ffd77f,#ffb95c);border-color:#ffefd2;color:#273047;text-shadow:none;box-shadow:0 0 12px #ffd28366;animation:arcade-win .55s ease-in-out infinite alternate}
+@keyframes arcade-win{from{filter:brightness(1)}to{filter:brightness(1.14)}}
+@media(max-width:360px){.board{gap:4px;padding:4px}}
+
 </style>
 </head>
 <body>
 <div id="app">
 
-  <header>
-    <h1>틱택토 대전</h1>
-    <p>AI와 대결하거나, 친구와 한 기기로 번갈아 즐기는 3x3 틱택토</p>
-  </header>
-
-  <div class="ad-slot" id="ad-slot-top">여기에 광고 영역</div>
+  <header><div><div class="arcade-brand">틈새놀이터 · HEONI STUDIO</div><h1>틱택토 대전</h1><p>AI와 대결하거나 친구와 번갈아 한 줄을 먼저 완성하세요!</p></div><svg class="arcade-art" aria-hidden="true" viewBox="0 0 140 116"><rect x="17" y="9" width="108" height="100" rx="16" fill="#15233d" stroke="#8faadc" stroke-width="2"/><g stroke="#496486" stroke-width="2"><path d="M53 14v90M90 14v90M22 43h98M22 76h98"/></g><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M29 21l15 15M44 21L29 36M64 53l15 15M79 53L64 68M101 86l15 15M116 86l-15 15" stroke="#ffac7b"/><circle cx="72" cy="28" r="10" stroke="#76dcff"/><circle cx="37" cy="93" r="10" stroke="#76dcff"/></g><path d="M28 21l87 80" stroke="#ffe4a5" stroke-width="2.5" stroke-dasharray="5 6" opacity=".8"/><path d="M9 87h9M13 83v8M126 14h9M130 10v8" stroke="#ffd98d" stroke-width="3" stroke-linecap="round"/></svg></header>
 
   <!-- 모드 선택 화면 -->
   <section class="card" id="screen-menu">
@@ -335,8 +399,6 @@
       <button class="link-btn" id="btn-new-game" type="button">새 게임 시작</button>
     </div>
   </section>
-
-  <div class="ad-slot" id="ad-slot-bottom">여기에 광고 영역</div>
 
 </div>
 

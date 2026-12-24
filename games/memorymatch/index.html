@@ -293,17 +293,84 @@
   .rank-skip{ color:var(--text); background:#e9ecef; }
   .rank-error{ min-height:1.1em; margin:6px 0; color:#a82e1a; font-size:.8rem; }
   .hidden{ display:none !important; }
+
+/* HEONI ARCADE · visual layer (game rules and event handlers unchanged) */
+:root{
+  color-scheme:dark;--bg:#101831;--card:#162440;--text:#f2f6ff;--sub:#c5d3ed;--line:#3e567e;
+  --pink:var(--accent);--pink-dark:var(--accent-shadow);--blue:#65d9ff;--blue-dark:#29769a;
+  --purple:#65e6ad;--purple-dark:#218b6b;--win:#ffe08b;--win-dark:#dca53c;
+}
+html,body{
+  min-height:100%;background:radial-gradient(ellipse at 8% -12%,var(--glow),transparent 52%),radial-gradient(ellipse at 95% 20%,#29416c,transparent 45%),#101831;
+  color:var(--text);font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-rendering:optimizeLegibility;
+}
+#app{width:100%;max-width:720px;min-width:0;padding:12px clamp(9px,2.8vw,22px) 20px;gap:13px;}
+button,a,.diff-option{touch-action:manipulation}
+button:focus-visible,a:focus-visible,.diff-option:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) clamp(86px,25%,148px);align-items:center;gap:8px;text-align:left;padding:14px clamp(12px,4vw,24px);border:1px solid #5b759f;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#2d4268 0%,#152644 70%);box-shadow:0 7px 0 #080f2266,0 12px 30px #030a1c45}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 15px,#b0c8ff0d 15px 16px);pointer-events:none}
+.arcade-brand{font-size:10px;letter-spacing:.08em;font-weight:900;color:#bdd5ff;margin:0 0 7px}
+header h1{font-size:clamp(24px,5.8vw,40px);letter-spacing:-.055em;line-height:1.02;color:var(--accent);font-weight:1000;margin:0 0 7px;text-shadow:0 2px 0 var(--accent-shadow)}
+header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;word-break:keep-all}
+.arcade-art{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 2px #080f2277);align-self:center;justify-self:center}
+.card{min-width:0;border:1px solid #52709b;border-radius:20px;padding:clamp(10px,3.2vw,20px);background:linear-gradient(152deg,#263a5c 0%,#192947 46%,#17243f 100%);box-shadow:0 7px 0 #080f2266,0 16px 35px #030a1c22}
+.home-link{min-height:44px;padding:9px 15px;margin:0 auto 5px;background:#12223c;border-color:#5975a0;color:#d9e7ff;box-shadow:0 3px 0 #0c1427;text-decoration:none;justify-self:start;font-size:13px}
+.mode-btn,.start-btn,.result-btns button{min-height:48px;border-radius:13px;border:1px solid #ffebdc88;font-weight:900;color:#13213b;letter-spacing:-.025em}
+.mode-btn{background:linear-gradient(180deg,var(--accent),var(--accent-end));box-shadow:0 4px 0 var(--accent-shadow);margin:0;line-height:1.3;padding:12px 7px}
+.mode-btn.secondary{background:linear-gradient(180deg,#9ce4ff,#61bfff);box-shadow:0 4px 0 #255e95;color:#142643}
+.mode-btn.dimmed{opacity:.5;filter:saturate(.6)}
+.start-btn{min-height:52px;margin:0;background:linear-gradient(180deg,#9ff0bb,#4fd598);border-color:#c0fbd9;box-shadow:0 5px 0 #218b6b;font-size:18px;color:#102f31}
+.start-btn:disabled{opacity:.52}
+.diff-title{font-size:13px;color:#c5d8f8;font-weight:850;letter-spacing:.02em;margin:0 0 8px;text-align:left}
+.diff-options{gap:6px}
+.diff-option{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:8px 3px;background:#12223c;color:#e0ebff;border-color:#536b92;border-radius:10px;font-weight:800}
+.diff-option.selected{background:var(--accent);color:#14213b;border-color:#fff2cc;box-shadow:0 3px 0 var(--accent-shadow)}
+.diff-option .diff-sub{font-size:11px;color:#bfd1ec}.diff-option.selected .diff-sub{color:#324562}
+.size-wrap,.diff-wrap{margin:0}
+.howto{margin:0;text-align:left;padding:12px 13px;background:#101e35;border:1px solid #435d86;border-left:3px solid var(--accent);border-radius:12px;color:#c6d8f3;line-height:1.65;font-size:13px;word-break:keep-all}
+.howto b{color:var(--accent);font-weight:900}
+.scoreboard{padding:7px 6px;margin-bottom:12px;gap:5px;background:#101e35;border:1px solid #46618a;border-radius:13px}
+.score-item{padding:6px 4px;flex:1;min-width:0;border:1px solid transparent}
+.score-item .label{font-size:clamp(11px,2.9vw,13px);color:#c3d3ed;line-height:1.25}
+.score-item .value{font-size:clamp(21px,4vw,30px);font-weight:1000;line-height:1.12;color:var(--accent);font-variant-numeric:tabular-nums}
+.score-item.o-score .value,.score-item.p2 .value{color:#77d9ff}
+.score-item.active{background:#402e3e;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.score-item.o-score.active,.score-item.p2.active{background:#153d58;border-color:#72d4ff;box-shadow:0 0 0 1px #72d4ff inset}
+.link-btn{min-height:44px;border:1px solid #5c77a0;background:#14243e;color:#c9dcff;padding:8px 15px;border-radius:11px;text-decoration:none;font-weight:750;font-size:13px}
+.in-game-controls{margin-top:10px}
+.result-emoji{display:grid;place-items:center;width:80px;height:80px;margin:8px auto 12px;border:2px solid #fbdd99;border-radius:50%;background:radial-gradient(circle,#665330,#293347);font-size:44px;box-shadow:0 0 20px #ead48422}
+.result-text{font-size:clamp(22px,5vw,32px);font-weight:1000;color:var(--accent);letter-spacing:-.03em;line-height:1.12}
+.result-stats,.ended-msg{color:#c5d4ef;font-size:14px;font-variant-numeric:tabular-nums}
+.result-btns{gap:10px}
+.btn-replay{background:linear-gradient(180deg,var(--accent),var(--accent-end));color:#18223c;box-shadow:0 4px 0 var(--accent-shadow)}
+.btn-mode{background:linear-gradient(180deg,#9ce4ff,#61bfff);color:#142643;box-shadow:0 4px 0 #255e95}
+.btn-quit{background:#12223c;color:#d9e7ff;border:1px solid #5975a0!important;box-shadow:0 4px 0 #0d1729}
+#screen-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#screen-menu>*{grid-column:1/-1}#screen-menu>.mode-btn{grid-column:auto}
+#app:has(#screen-play:not(.hidden)){gap:8px}
+#app:has(#screen-play:not(.hidden)) header{grid-template-columns:1fr;padding:9px 15px;border-radius:13px}
+#app:has(#screen-play:not(.hidden)) header h1{font-size:21px;margin:0;text-shadow:none}
+#app:has(#screen-play:not(.hidden)) header p,#app:has(#screen-play:not(.hidden)) .arcade-brand,#app:has(#screen-play:not(.hidden)) .arcade-art{display:none}
+@media(max-width:360px){#app{padding:8px;gap:9px}.card{padding:10px}.mode-btn{font-size:14px}.howto{font-size:12px}.diff-options{gap:5px}.arcade-brand{font-size:9px}}
+@media(max-height:520px) and (orientation:landscape){#app:has(#screen-play:not(.hidden)) header{padding:5px 10px}#app:has(#screen-play:not(.hidden)) header h1{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+:root{--accent:#c7b3ff;--accent-end:#9d89fb;--accent-shadow:#6654ac;--glow:#42356c}
+#app{max-width:860px}.board{min-width:0}.cell{border-radius:12px}.cell-inner{filter:drop-shadow(0 4px 1px #0b142a)}
+.cell-face{border-radius:12px}.cell-back{background:#32307a;border:2px solid #a89af0;box-shadow:inset 0 0 0 3px #5143aa}
+.cell-back svg{width:100%;height:100%;filter:none;object-fit:contain}.cell-front{background:linear-gradient(160deg,#fff4df,#e8e1ff);border:2px solid #ada1e3;padding:6%}
+.cell.matched .cell-front{background:linear-gradient(160deg,#fff0b5,#f4cb78);border-color:#f8df99;box-shadow:inset 0 0 0 2px #b1842e,0 0 9px #ffe0a433}
+.ranking{margin:0;padding:12px;border:1px solid #58618e;border-radius:13px;background:#12203a}.ranking h2{color:#e2d0ff;font-size:17px}
+.rank-caption,.rank-notice{color:#c6cfe6;font-size:12px}.rank-notice{color:#bcd5fb}.rank-table{font-size:12px;color:#e6edff}.rank-table th,.rank-table td{border-bottom:1px solid #435578;padding:7px 3px}.rank-table th{color:#bfcdf4;background:#1b2c4a}.rank-table .rank-own{background:#342b59;color:#fff0b3}.rank-table .rank-empty{color:#aabbdc}
+.rank-table .rank-medal{background:#51472e;color:#fff1bb}.rank-current{color:#b4f0cb}.rank-form{background:#203353;border:1px solid #546e96;border-radius:12px}.rank-form label{color:#e3ecff}.rank-form input{background:#101d35;color:#fff;border-color:#688bbd}.rank-form input::placeholder{color:#b2c6e6}.rank-save{background:#77e1ac!important;color:#112a38!important}.rank-skip{background:#435579!important;color:#e8efff!important}.rank-error{color:#ffb4a8}
+.result-player-block{background:#1a2947;border-color:#6e5da3}.result-player-block .rpc-label{color:#e2caff}.result-player-block.p2 .rpc-label{color:#a3e6ff}.rpc-item{background:#eee7ff;border-color:#a597d9}.rpc-empty{color:#b9cce8}
+@media(max-width:360px){.rank-table{font-size:11px}.ranking{padding:8px}}
+
 </style>
 </head>
 <body>
 <div id="app">
 
-  <header>
-    <h1>기억력 카드 매칭</h1>
-    <p>카드를 뒤집어 짝을 맞춰보세요! 혼자서 기록에 도전하거나 친구와 대결해보세요</p>
-  </header>
-
-  <div class="ad-slot" id="ad-slot-top">여기에 광고 영역</div>
+  <header><div><div class="arcade-brand">틈새놀이터 · HEONI STUDIO</div><h1>기억력 카드 매칭</h1><p>카드를 뒤집어 짝을 맞춰보세요! 혼자서 기록에 도전하거나 친구와 대결해보세요</p></div><svg class="arcade-art" aria-hidden="true" viewBox="0 0 142 116"><g transform="rotate(-15 54 62)"><rect x="13" y="14" width="62" height="88" rx="11" fill="#292a6b" stroke="#b6abff" stroke-width="3"/><rect x="20" y="21" width="48" height="74" rx="8" fill="none" stroke="#8377d8" stroke-width="2"/><path d="M44 32l7 18 18 8-18 8-7 18-7-18-18-8 18-8z" fill="#d2bdff"/></g><g transform="rotate(14 92 62)"><rect x="63" y="13" width="65" height="92" rx="11" fill="#fff2d7" stroke="#e5c9ff" stroke-width="3"/><circle cx="95" cy="59" r="19" fill="#a98bff" stroke="#4f4784" stroke-width="2.5"/><path d="M79 47l2-20 15 15 14-15 1 20" fill="#b59aff" stroke="#4f4784" stroke-width="2.5" stroke-linejoin="round"/><g fill="#252a46"><circle cx="88" cy="57" r="2.6"/><circle cx="102" cy="57" r="2.6"/></g><path d="M92 65q4 4 7 0" fill="none" stroke="#252a46" stroke-width="2.4" stroke-linecap="round"/></g><path d="M7 30h8M11 26v8M130 88h8M134 84v8" stroke="#f9d47a" stroke-width="3" stroke-linecap="round"/></svg></header>
 
   <!-- 모드/난이도 선택 화면 -->
   <section class="card" id="screen-menu">
@@ -418,8 +485,6 @@
       <button class="link-btn" id="btn-new-game" type="button">새 게임 시작</button>
     </div>
   </section>
-
-  <div class="ad-slot" id="ad-slot-bottom">여기에 광고 영역</div>
 
 </div>
 
@@ -601,7 +666,7 @@
   };
 
   // 카드 뒷면(공통) - 반짝이는 별 모양의 미스터리 카드 디자인
-  var CARD_BACK_SVG = '<svg viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="16" fill="#3da5ff"/><rect x="3" y="3" width="94" height="40" rx="16" fill="#ffffff" opacity="0.12"/><circle cx="18" cy="20" r="2.6" fill="#ffffff" opacity="0.55"/><circle cx="84" cy="16" r="2" fill="#ffffff" opacity="0.5"/><circle cx="80" cy="82" r="2.6" fill="#ffffff" opacity="0.45"/><circle cx="16" cy="80" r="2" fill="#ffffff" opacity="0.4"/><path d="M50 26 L56 44 L74 50 L56 56 L50 74 L44 56 L26 50 L44 44 Z" fill="#ffffff"/><path d="M50 37 L53.5 46.5 L63 50 L53.5 53.5 L50 63 L46.5 53.5 L37 50 L46.5 46.5 Z" fill="#3da5ff"/></svg>';
+  var CARD_BACK_SVG = '<svg viewBox="0 0 100 100"><rect x="3" y="3" width="94" height="94" rx="13" fill="#302e79"/><rect x="9" y="9" width="82" height="82" rx="11" fill="#454193" stroke="#9485e6" stroke-width="2"/><path d="M14 22L22 14M14 36L36 14M64 86L86 64M78 86L86 78" stroke="#7067c4" stroke-width="3"/><circle cx="50" cy="50" r="28" fill="#35316e" stroke="#beaffb" stroke-width="2"/><path d="M50 23L58 42L77 50L58 58L50 77L42 58L23 50L42 42Z" fill="#dbc9ff"/><path d="M50 35L54 46L65 50L54 54L50 65L46 54L35 50L46 46Z" fill="#6c58b9"/><circle cx="50" cy="50" r="3" fill="#fff2d0"/><circle cx="16" cy="84" r="3" fill="#f9d995"/><circle cx="84" cy="16" r="3" fill="#f9d995"/></svg>';
 
   var HOWTO_SOLO = '모든 짝을 맞추면 게임이 끝나요!';
   var HOWTO_VERSUS = '순서를 번갈아가며 카드를 뒤집고, 짝을 맞추면 한 번 더! 틀리면 상대 차례로 넘어가요. 더 많은 짝을 맞춘 사람이 승리!';
