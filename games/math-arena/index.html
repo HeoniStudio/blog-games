@@ -74,11 +74,71 @@
 /* The answer notice is anchored over the HUD, not over the battle controls. */
 .dialog{max-height:calc(100dvh - 24px);display:flex;flex-direction:column;min-height:0;overflow:auto}.result-dialog{overflow:hidden}.learn-summary{min-height:0;overflow:auto;margin:4px 0 8px;border:1px solid #50605e;border-radius:8px;padding:6px 9px;text-align:left;flex:1 1 auto}.learn-summary p{font-size:12px;margin:2px 0;line-height:1.4}.learn-ops{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;font-variant-numeric:tabular-nums}.feedback-toast{position:fixed;z-index:9;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,440px);padding:6px 10px;border:1px solid #bba56f;border-radius:9px;background:#172423f5;box-shadow:0 4px 16px #0006;font-size:12px;line-height:1.3;text-align:center;pointer-events:none;user-select:none}.feedback-toast strong{color:var(--gold);font-size:13px}.feedback-toast p{margin:2px 0 0;overflow-wrap:anywhere}.feedback-toast .feedback-reward{color:var(--aqua)}.feedback-toast[data-kind="correct"] strong{color:var(--aqua)}.feedback-toast[data-kind="wrong"] strong,.feedback-toast[data-kind="timeout"] strong{color:var(--red)}@media(max-height:600px),(max-width:720px){.feedback-toast{font-size:11px;padding:4px 7px}.feedback-toast strong{font-size:12px}}.result-dialog .rules{margin:5px 0}.result-dialog .primary{flex-shrink:0}.answer{min-height:44px}.quiz-dialog .primary{flex-shrink:0}
 @media (max-height:420px){.dialog{max-height:calc(100dvh - 12px)}.result-dialog .eyebrow{margin:0 0 2px}.result-dialog h2{font-size:21px;margin:2px 0}.result-dialog #resultText{font-size:11px;margin:2px 0;line-height:1.3}.result-dialog .rules{gap:3px;margin:3px 0}.result-dialog .pill{padding:2px 4px}.learn-summary{margin:3px 0 5px;padding:5px 7px}.learn-summary p,.learn-ops{font-size:11px}}
+
+/* 틈새놀이터 · GLADIATOR QUEST UI (game simulation unchanged) */
+:root{--bg:#081326;--panel:#182d45;--line:#4d6783;--gold:#ffcb76;--ink:#fff7e5;--muted:#bfd3e7;--aqua:#8bf3dd;--red:#ff9d99}
+html,body{background:#0a172d;background:radial-gradient(ellipse at 48% -10%,#284f6a,#0b1e33 48%,#081326 80%)}
+.wrap{position:relative}
+.mast{padding:4px 2px;gap:12px}
+.brand{gap:10px}
+.mark{width:44px;height:44px;border:1px solid #f6bd71;border-radius:12px;color:#ffe0a6;letter-spacing:0;background:linear-gradient(145deg,#655435,#23374d);box-shadow:inset 0 1px 0 #ffda9a40,0 4px 0 #071626}
+.mark svg{width:28px;height:28px}
+.mast h1{color:#fff5df;letter-spacing:-.06em;font-weight:950}
+.mast p{color:#ffcf85;font-weight:850;letter-spacing:.1em}
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:6px 11px;background:#13283d;border:1px solid #5a7793;border-radius:10px;color:#e0ecf7;font-weight:750;text-decoration:none}
+.hud{gap:7px}
+.slot{position:relative;overflow:hidden;padding:8px 10px 7px;border-radius:11px;background:linear-gradient(165deg,#254361,#142c43);border-color:#567592;box-shadow:inset 0 1px 0 #d4edff15}
+.slot:before{content:"";position:absolute;width:4px;left:0;inset-block:7px;border-radius:0 4px 4px 0;background:#92ebd0}
+.slot:nth-child(2):before{background:#faad8f}.slot:nth-child(3):before{background:#ffd079}
+.label{font-weight:750;color:#c2d5e8;letter-spacing:.02em;font-size:11px}
+.value{color:#fff;font-weight:900;letter-spacing:-.035em}
+.hpbar{height:6px;background:#0d1c2d;box-shadow:inset 0 1px 2px #0006}
+.hpbar i{box-shadow:inset 0 1px 0 #fff7}
+.status{background:#11273d;border:1px solid #3d607e;border-radius:11px;padding:4px 6px 4px 10px}
+#shieldText{font-weight:750;color:#acfacf}
+#notice{color:#fce0b6}
+.poison-btn{border-radius:9px;color:#113426;background:linear-gradient(180deg,#b5f599,#7bcf85);border:1px solid #c1ffbf;font-weight:900;box-shadow:0 2px 0 #328760}
+.poison-btn:disabled{opacity:.64;background:#2c513e;color:#e1f7ca;border-color:#779d78;box-shadow:none}
+.arena{border:2px solid #c9a26e;border-radius:14px;background:#17273a;box-shadow:0 0 0 3px #091626,0 9px 24px #0006}
+.arena::after{content:"";position:absolute;inset:0;border:3px solid #f7da9915;border-radius:12px;pointer-events:none}
+.overlay{background:radial-gradient(ellipse at 50% 40%,#1b3a57ed,#071222f5);backdrop-filter:blur(3px)}
+.dialog{background:linear-gradient(155deg,#213c58,#10233b 65%);border:1px solid #e8b974;border-radius:20px;box-shadow:0 6px 0 #6a512c,0 15px 40px #0009;position:relative}
+.dialog h2{font-weight:950;color:#fff3d4;letter-spacing:-.065em;text-shadow:0 2px 1px #0004}
+.dialog p{color:#d2e2ee;word-break:keep-all}
+.eyebrow{color:#ffe0a5;font-weight:850;letter-spacing:.11em}
+.arena-hero{height:92px;width:100%;flex:none;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse at center,#315f73,#142d43 65%);border:1px solid #63839c;border-radius:12px;overflow:hidden}
+.arena-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 29px,#afceef13 30px 31px);pointer-events:none}
+.arena-hero svg{height:90px;width:min(100%,280px);position:relative}
+.rules{gap:7px}
+.pill{display:inline-flex;align-items:center;min-height:26px;border:1px solid #6d9eae;background:#16333f;color:#a9f7e2;border-radius:8px;padding:5px 8px;font-weight:740}
+.primary{background:linear-gradient(180deg,#ffe09f,#ffc274);border:1px solid #ffdfab;color:#3b230e;border-radius:12px;box-shadow:0 4px 0 #946631,inset 0 1px 0 #fff5d8;font-size:1rem;min-height:48px;font-weight:950}
+.primary:active{box-shadow:0 1px 0 #946631}
+.quiz-dialog{border-color:#71e3d0}
+.quiz-head{font-size:12px;color:#a8ffef;font-weight:900}
+.quiz-head strong{color:#ffe5ac;font-size:21px}
+.quiz-progress{background:#0a1e31;height:7px}.quiz-progress i{background:linear-gradient(90deg,#8bf3dd,#ffe08d);box-shadow:inset 0 1px 0 #fff7}
+.equation{padding:10px 6px;background:#0f253a;color:#fff0cf;border:1px solid #6c879c;border-radius:12px;font-variant-numeric:tabular-nums}
+.answer{min-height:48px;background:linear-gradient(180deg,#385671,#203b56);border:1px solid #88a8bd;border-radius:11px;box-shadow:0 2px 0 #061627;color:#f5fbff;font-weight:900}
+.answer small{color:#b8d7ec;font-weight:850}
+.answer:hover,.answer:focus-visible{border-color:#ffda91;background:#3b5f79}
+.answer:active{transform:translateY(1px)}
+.stick{background:radial-gradient(circle,#1b3a55 0,#1b3a55 32%,#0e253b 33%,#15334b 70%);border:2px solid #7a98b1;box-shadow:0 3px 0 #07182a,inset 0 0 0 3px #0b1f31}
+.stick::before{border-color:#91b3c8aa}
+.thumb{background:radial-gradient(circle at 32% 28%,#e3fff5,#8bf3dd 44%,#40bba9);border-color:#aeffec;box-shadow:0 4px 0 #24695e,0 1px 8px #0007}
+.shoot .thumb{background:radial-gradient(circle at 32% 28%,#fff3cc,#ffc976 44%,#d28f45);border-color:#ffe4ac;box-shadow:0 4px 0 #945c29,0 1px 8px #0007}
+.stick-area b{font-weight:850;color:#ecf8ff}
+.feedback-toast{background:#13263df5;border-color:#e7c27e;border-radius:12px}
+.learn-summary{background:#102438;border-color:#66839e;border-radius:10px}
+.hint{color:#bfd3e7}
+@media (pointer:coarse),(max-width:720px){.mast{padding:1px 2px}.mast h1{font-size:clamp(17px,4.5vw,23px)}.mast p{font-size:10px}.mark{width:38px;height:38px}.mark svg{width:23px;height:23px}.hud{gap:5px}.slot{padding:5px 8px}.label{font-size:10px}.status{padding:2px 4px 2px 7px}.back{padding:4px 8px;font-size:11px}.arena-hero{height:74px}.arena-hero svg{height:74px}.stick-area{gap:6px}}
+@media(max-height:600px) and (max-width:720px){.arena-hero{height:58px;margin:0 auto 5px}.arena-hero svg{height:58px}.slot{padding:4px 7px}.hpbar{height:4px}.mast p{display:none}.mark{width:30px;height:30px}.mark svg{width:21px;height:21px}.mast h1{font-size:17px}.dialog h2{font-size:25px}.dialog .rules{margin:6px 0}.primary,.answer{min-height:44px}.equation{padding:7px 4px}}
+@media(orientation:landscape) and (max-height:560px) and (pointer:coarse){.arena-hero{display:none}.dialog{border-radius:12px}.dialog h2{font-size:23px}.mast{padding:0}.mast p{display:none}.mark{width:28px;height:28px}.mark svg{width:19px;height:19px}.slot{padding:4px 7px}.equation{padding:4px}.back{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<header class="mast"><div class="brand"><span class="mark">∑</span><div><p id="stageLabel">ARENA · 01</p><h1>수학 콜로세움</h1></div></div><a class="back" href="../../index.html">← 게임 목록</a></header>
+<header class="mast"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10V24C42 34 31 43 24 46 17 43 6 34 6 24V10Z" fill="#a46535" stroke="#ffe2a8" stroke-width="2.5"/><path d="M24 7 38 13V24C38 32 30 39 24 42 18 39 10 32 10 24V13Z" fill="#26495f"/><path d="M31 15H17L25 24 17 33H31" fill="none" stroke="#ffe6aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p id="stageLabel">ARENA · 01</p><h1>수학 콜로세움</h1></div></div><a class="back" href="../../index.html">← 게임 목록</a></header>
 <section class="hud" aria-label="게임 현황">
 <div class="slot"><span class="label">생명력 · HP</span><span class="value" id="hp">100 / 100</span><div class="hpbar"><i id="hpFill"></i></div></div>
 <div class="slot"><span class="label" id="remainingLabel">남은 적</span><span class="value count" id="remaining">22 / 22</span></div>
@@ -88,7 +148,7 @@
 <section class="arena" aria-label="경기장">
 <canvas id="arenaCanvas" aria-label="수학 콜로세움 전장">이 게임은 Canvas를 지원하는 브라우저가 필요합니다.</canvas>
 </section>
-<div class="overlay" id="startOverlay"><div class="dialog"><div class="eyebrow">FIRST CHALLENGE · 01</div><h2>수학 콜로세움</h2><p>사방에서 몰려오는 검투사를 물리치세요.<br>강해지는 5단계에 도전하세요. 20초마다 수학 퀴즈를 풀고, 결과와 풀이를 짧게 확인하고 전투는 바로 이어집니다.</p><div class="rules"><span class="pill">5 스테이지</span><span class="pill">퀴즈 5초</span><span class="pill">보급 11종</span></div><button class="primary" id="start">전투 시작</button><p style="font-size:11px;margin:10px 0 0"><span class="desktopHint">방향키 이동 / 마우스 조준 / 클릭 발사</span><span class="touchhint">왼쪽 이동 / 오른쪽 조준 &amp; 발사</span></p></div></div>
+<div class="overlay" id="startOverlay"><div class="dialog"><div class="eyebrow">FIRST CHALLENGE · 01</div><div class="arena-hero" aria-hidden="true"><svg viewBox="0 0 260 92"><path d="M13 78Q130 42 247 78V89H13Z" fill="#21465f" stroke="#6386a2"/><path d="M14 80V44Q14 20 37 20T60 44V69M200 69V44Q200 20 223 20T246 44V80" fill="#274d67" stroke="#7094ad" stroke-width="4"/><path d="M31 70V44Q31 35 37 35T43 44V70M217 70V44Q217 35 223 35T229 44V70" fill="#0d263e"/><g transform="translate(130 47)"><path d="M0-41 31-26V0C31 18 15 33 0 41-15 33-31 18-31 0V-26Z" fill="#b1753e" stroke="#ffdb9f" stroke-width="2.5"/><path d="M0-35 26-23V0C26 15 12 29 0 34-12 29-26 15-26 0V-23Z" fill="#193b52"/><circle r="17" fill="#294f68" stroke="#b5eedf" stroke-width="1.5"/><path d="M10-12H-10L1 0 -10 12H10" stroke="#fff1bb" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="m78 22 11-14 5 18-11 9zM182 22 171 8 166 26 177 35z" fill="#f5bf74"/><circle cx="63" cy="50" r="2" fill="#ffd897"/><circle cx="197" cy="50" r="2" fill="#ffd897"/></svg></div><h2>수학 콜로세움</h2><p>사방에서 몰려오는 검투사를 물리치세요.<br>강해지는 5단계에 도전하세요. 20초마다 수학 퀴즈를 풀고, 결과와 풀이를 짧게 확인하고 전투는 바로 이어집니다.</p><div class="rules"><span class="pill">5 스테이지</span><span class="pill">퀴즈 5초</span><span class="pill">보급 11종</span></div><button class="primary" id="start">전투 시작</button><p style="font-size:11px;margin:10px 0 0"><span class="desktopHint">방향키 이동 / 마우스 조준 / 클릭 발사</span><span class="touchhint">왼쪽 이동 / 오른쪽 조준 &amp; 발사</span></p></div></div>
 <div class="overlay" id="quizOverlay" hidden aria-label="수학 퀴즈" role="dialog" aria-modal="true"><div class="dialog quiz-dialog"><div class="quiz-head"><span id="quizTier">⚡ 보급 퀴즈</span><strong id="quizTime">5.0s</strong></div><div class="quiz-progress"><i id="quizFill"></i></div><div class="equation" id="equation"></div><div class="answers" id="answers"></div><p id="quizHint" style="margin:7px 0 0;font-size:11px">무효 보상은 동급·상향 대체 · 전장 정지</p></div></div>
 <div id="quizFeedback" class="feedback-toast" hidden role="status" aria-live="polite"><strong id="feedbackTitle"></strong><p id="feedbackFormula"></p><p id="feedbackExplain"></p><p id="feedbackReward" class="feedback-reward"></p></div>
 <div class="overlay" id="resultOverlay" hidden><div class="dialog result-dialog"><div class="eyebrow" id="resultLabel">RESULT · 01</div><h2 id="resultTitle"></h2><p id="resultText"></p><div class="rules" id="resultStats"></div><section class="learn-summary" aria-label="수학 학습 결과"><p id="learnTotals"></p><div class="learn-ops" id="learnOps"></div><p id="learnAdvice"></p></section><button class="primary" id="restart">다시 하기</button></div></div>

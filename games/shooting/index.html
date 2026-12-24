@@ -243,14 +243,74 @@
   .ended-msg{ text-align:center; font-size:0.95rem; color:var(--sub); padding:20px 0; }
 
   .hidden{ display:none !important; }
+
+/* 틈새놀이터 · FLIGHT DECK visual system (game mechanics unchanged) */
+:root{
+  color-scheme:dark;--bg:#07152b;--card:#12283f;--text:#f4faff;
+  --sub:#b9cee5;--line:#456783;
+  --pink:#ff895e;--pink-dark:#cf4c40;
+  --blue:#5cbbff;--blue-dark:#246994;
+  --purple:#70e7b7;--purple-dark:#28886c;
+}
+html,body{background:#07152b;background:radial-gradient(ellipse at 50% -5%,#1a4b73 0,#0b2039 39%,#07152b 70%);font-family:system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{gap:12px;padding:10px 12px 20px;min-width:0}
+header{position:relative;text-align:left;padding:9px 11px 12px;border-bottom:1px solid #345673;display:flex;align-items:center;gap:11px}
+header h1{font-size:clamp(1.45rem,5vw,2rem);font-weight:950;letter-spacing:-.06em;color:#f8fbff;line-height:1.1}
+header p{color:#b9cee5;font-size:.82rem;line-height:1.4}
+.flight-icon{width:49px;height:49px;display:grid;place-items:center;flex:none;border-radius:14px;background:linear-gradient(145deg,#18527a,#15304b);border:1px solid #79cffd;box-shadow:inset 0 2px 0 #fff2}
+.flight-icon svg{width:32px;height:32px}
+.flight-meta{font-size:.66rem;letter-spacing:.15em;font-weight:850;color:#a4e5ff;margin-bottom:3px}
+.ad-slot{display:none!important}
+.card{border-radius:19px;padding:18px;background:linear-gradient(165deg,#1a3552 0,#102639 64%);border:1px solid #4c7294;box-shadow:0 7px 0 #061423,0 16px 34px #0005}
+#screen-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+#screen-menu.hidden{display:none!important}
+#screen-menu>.home-link,#screen-menu>.flight-banner,#screen-menu>.diff-title,#screen-menu>.diff-options,#screen-menu>.howto,#screen-menu>.start-btn{grid-column:1/-1}
+.home-link{min-height:44px;border:1px solid #597d9c;background:#0b1c31;color:#cceaff;margin:0 auto 3px;box-shadow:none;font-weight:750;padding:9px 17px;gap:7px}
+.flight-banner{position:relative;isolation:isolate;overflow:hidden;margin:0 0 2px;min-height:150px;border-radius:13px;border:1px solid #619fd0;background:linear-gradient(145deg,#15365b,#0f223d);display:flex;align-items:center;justify-content:space-between;padding:17px 12px 16px 16px;gap:0}
+.flight-banner::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,transparent 0 23px,#98d8ff0c 24px 25px),radial-gradient(ellipse at 82% 49%,#63ccff38,transparent 60%)}
+.flight-hero-copy{min-width:0;flex:1}.flight-hero-copy small{display:block;font-size:.68rem;font-weight:900;letter-spacing:.09em;color:#a8e4ff}
+.flight-hero-copy strong{display:block;margin:5px 0;font-size:clamp(1.1rem,5vw,1.65rem);line-height:1.17;letter-spacing:-.045em;color:white}
+.flight-hero-copy p{margin:8px 0 0;font-size:.79rem;line-height:1.4;color:#c1d9ec}
+.flight-banner svg{width:47%;max-width:210px;min-width:95px;height:auto;overflow:visible;filter:drop-shadow(0 6px 8px #050f2f94)}
+.mode-btn{min-height:60px;margin:0;background:linear-gradient(180deg,#ffab78,#f87952);border-radius:13px;color:#261a23;box-shadow:0 4px 0 #ac4d3a,inset 0 1px 0 #ffe0c2;font-weight:900;line-height:1.3;padding:11px 8px}
+.mode-btn.secondary{background:linear-gradient(180deg,#83d5ff,#53aff0);color:#0b2946;box-shadow:0 4px 0 #246994,inset 0 1px 0 #ddf4ff}
+.mode-btn.dimmed{opacity:.64;box-shadow:none}
+.diff-title{margin:9px 0 0;font-size:.78rem;font-weight:800;letter-spacing:.035em;color:#d9ebf8;text-align:left}
+.diff-options{gap:10px}
+.diff-option{min-height:44px;display:grid;place-items:center;background:#0b1c30;color:#e1ecfa;border:1px solid #567a96;border-radius:11px;font-weight:750}
+.diff-option.selected{background:#233f5b;border:2px solid #ffa66f;color:#ffcfad;box-shadow:inset 0 -3px 0 #ffa66f29}
+.howto{margin:3px 0 0;background:#0b2033;border:1px solid #3c6382;border-left:3px solid #62bfff;border-radius:10px;padding:13px;font-size:.82rem;line-height:1.7;color:#c9ddef}
+.howto b{font-size:.92rem;display:inline-block;color:#b2e6ff;margin-bottom:3px}
+#screen-menu>.start-btn{order:1}#screen-menu>.howto{order:2}.mode-btn small{font-size:.72rem;font-weight:750;opacity:.86}.start-btn{min-height:52px;margin:0;background:linear-gradient(180deg,#93f6cb,#63d7a8);color:#0b3628;box-shadow:0 4px 0 #2b896b,inset 0 1px 0 #d4ffeb;border-radius:13px;font-weight:950}
+.start-btn:disabled{opacity:.54}
+#screen-play{padding:9px;background:linear-gradient(160deg,#203b57,#0b1c31)}
+.canvas-wrap{border:2px solid #72b3df;border-radius:13px;box-shadow:0 0 0 3px #081a2b,0 0 30px #428fea2f}
+.hud{top:7px;left:7px;right:7px;gap:4px;font-size:clamp(.66rem,2.8vw,.8rem);line-height:1.48;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hud>div{padding:5px 8px;background:#07192cda;border:1px solid #91d2ffb3;border-radius:8px;min-width:0;max-width:49%;text-shadow:0 1px 2px #000}
+.hud-p2{border-color:#ffa777!important}
+.bomb-btn{width:54px;height:54px;border:2px solid #ffe1a6;background:radial-gradient(circle at 35% 25%,#ffcf8b,#f6814f 55%,#b63a2b 100%);box-shadow:0 4px 0 #563229,inset 0 1px 0 #fff4;font-size:1.43rem}
+.bomb-btn.p2{background:radial-gradient(circle at 35% 25%,#c1f6ff,#69b4fd 55%,#3168a6 100%);border-color:#cff0ff;box-shadow:0 4px 0 #174265}
+.in-game-controls{margin-top:9px}
+.link-btn{min-height:44px;padding:11px 17px;color:#d2e7fa;font-weight:700;border-radius:10px;background:#142c45;border:1px solid #4a708e;text-decoration:none}
+.result-emoji{width:76px;height:76px;margin:13px auto;background:radial-gradient(circle,#355d7f,#183553);border:1px solid #77bdee;border-radius:23px;display:grid;place-items:center}
+.result-text{color:#f9faff;font-size:1.4rem;letter-spacing:-.04em}
+.result-stats{padding:12px;background:#0b1e31;border:1px solid #466a89;border-radius:12px;color:#cce8fa;font-variant-numeric:tabular-nums}
+.result-btns button{min-height:48px;border-radius:12px}
+.btn-replay{background:#ffab78;color:#282026;box-shadow:0 4px 0 #af6041}
+.btn-mode{background:#7bcaff;color:#0d2845;box-shadow:0 4px 0 #306b94}
+.btn-quit{background:#203952;color:#d6e9fa;box-shadow:0 4px 0 #0c1c2f}
+button:focus-visible,a:focus-visible,.diff-option:focus-visible{outline:3px solid #ffd37c;outline-offset:3px}
+@media(max-width:380px){#app{padding:7px 9px 15px;gap:8px}.card{padding:12px}.flight-banner{min-height:125px;padding:11px}.mode-btn{font-size:.87rem}.flight-hero-copy p{font-size:.72rem}.hud>div{padding:4px 6px}.flight-icon{width:42px;height:42px}}
+@media(min-width:700px){#screen-menu{max-width:640px;margin:auto;width:100%}#screen-play,#screen-result{width:100%;max-width:640px;margin:auto}header{max-width:640px;width:100%;margin:auto}.canvas-wrap{max-width:420px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
 
   <header>
-    <h1>✈️ 비행 슈팅</h1>
-    <p>하늘을 가르며 적을 물리치는 세로 슈팅 게임! 총 7개 스테이지에 도전하세요</p>
+    <span class="flight-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4 32 22 44 34 29 31 24 43 19 31 4 34 16 22Z" fill="#a4e5ff" stroke="#eff9ff" stroke-width="2" stroke-linejoin="round"/><path d="M24 10 28 23 24 27 20 23Z" fill="#2768b3"/><path d="M20 37 24 46 28 37" fill="#ff9d59"/></svg></span><div><div class="flight-meta">HEONI ARCADE · AIR SQUAD</div><h1>비행 슈팅</h1><p>하늘을 가르는 7개 스테이지</p></div>
   </header>
 
   <div class="ad-slot" id="ad-slot-top">여기에 광고 영역</div>
@@ -258,8 +318,9 @@
   <!-- 모드 선택 화면 -->
   <section class="card" id="screen-menu">
     <a class="home-link" href="../../index.html">🏠 홈으로</a>
-    <button class="mode-btn" id="btn-mode-solo" type="button">1인 플레이</button>
-    <button class="mode-btn secondary" id="btn-mode-coop" type="button">2인 협동 플레이</button>
+    <div class="flight-banner"><div class="flight-hero-copy"><small>FLIGHT DECK · 출격 준비</small><strong>하늘의<br>챔피언!</strong><p>무기를 강화하고<br>7개 전장을 돌파하세요.</p></div><svg viewBox="0 0 160 140" aria-hidden="true"><defs><linearGradient id="cockpit-glass" x2="0" y2="1"><stop stop-color="#c5f7ff"/><stop offset="1" stop-color="#4c9eea"/></linearGradient></defs><circle cx="83" cy="67" r="53" fill="#193a60" stroke="#90cefc" stroke-width="1.5" stroke-dasharray="5 6"/><path d="M83 7 97 49 148 91 106 84 94 73 94 101 83 116 72 101 72 73 60 84 18 91 69 49Z" fill="#73d2ff" stroke="#e9fbff" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 91 72 58V74L60 84Z M148 91 94 58V74L106 84Z" fill="#f7ae69"/><path d="M83 20 91 48 83 70 75 48Z" fill="url(#cockpit-glass)" stroke="#2c72a9" stroke-width="2"/><path d="M76 104 83 135 90 104" fill="#ffab69"/><path d="M79 108 83 127 87 108" fill="#ffffd0"/><path d="M12 30h25M10 37h15M131 17h17M124 24h27M125 116h26M13 116h29" stroke="#a1e8ff" opacity=".55" stroke-linecap="round"/></svg></div>
+    <button class="mode-btn" id="btn-mode-solo" type="button">1인 플레이<br><small>혼자 출격</small></button>
+    <button class="mode-btn secondary" id="btn-mode-coop" type="button">2인 협동 플레이<br><small>친구와 함께</small></button>
 
     <div class="diff-title">난이도 선택</div>
     <div class="diff-options" id="diff-options">
