@@ -21,6 +21,29 @@
 @media(max-width:640px){.keys button{min-height:44px}}
 @media(max-height:540px) and (orientation:landscape){#battle .arena{height:clamp(75px,24vh,112px);padding-bottom:2%}.top .brand{display:none}#battle .round-label{display:none}#battle .hud{margin:2px 0}.battle-controls{margin-top:4px}.padpanel:not(:has(.cpu-info)){display:grid;grid-template-columns:1fr 1fr;gap:2px 4px;padding:4px}.pad-top,.feedback,.keys,.meter{grid-column:1/-1}.pad-top{margin:0}.question,.answer{height:28px;margin:0;font-size:clamp(13px,2.7vw,18px)}.feedback{min-height:17px;font-size:11px}.keys{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.keys button{min-height:44px;box-shadow:0 1px 0 #657a9e;font-size:16px}.meter{margin:1px 0;height:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}} 
+
+/* Shared arcade frame: same outer width and mobile gutters, game arena keeps its own proportions. */
+.wrap{box-sizing:border-box;width:100%;max-width:860px;margin-inline:auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right));min-width:0}
+#battle .arena{width:100%;max-width:none;aspect-ratio:16/9;height:auto;max-height:36dvh;min-height:145px}
+.battle-controls,.padpanel,.hero,.roster{min-width:0}.keys button{min-width:0;min-height:44px}
+@media (min-width:641px) and (max-width:900px){.wrap{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}}
+@media (max-width:640px){.wrap{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}#battle .arena{max-height:none;min-height:0;aspect-ratio:16/9;height:auto}.battle-controls{gap:4px}.padpanel{padding:3px}.keys{gap:2px}.keys button{min-height:44px}.skip-btn{min-height:44px}}
+@media (max-width:360px){.keys .clear,.keys .submit{font-size:14px;white-space:nowrap}.pad-meta{font-size:10px}.tier-label{font-size:10px}.skip-btn{min-width:58px;padding-inline:4px;font-size:11px}}
+@media (orientation:landscape) and (max-height:540px){#battle .arena{aspect-ratio:auto;height:clamp(85px,27dvh,122px);min-height:0;max-height:none}.battle-controls{gap:5px}.padpanel{padding:3px}.arcade-progress{padding:3px 7px;margin-bottom:2px}.keys button{min-height:44px}}
+
+/* Keep the full keypad on screen on desktop/tablet; only the arena flexes. */
+@media(min-width:641px) and (min-height:541px){
+ .wrap:has(#battle:not([hidden])){display:flex;flex-direction:column;height:100dvh;min-height:0;padding-top:8px;padding-bottom:8px}
+ .wrap:has(#battle:not([hidden]))>.top{flex:0 0 auto;margin-bottom:4px}
+ #battle:not([hidden]){flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto minmax(90px,1fr) auto auto;gap:3px;overflow-y:auto}
+ #battle #arcadeProgress{grid-row:1;margin:0}
+ #battle #roundText{grid-row:2;margin:0}
+ #battle .hud{grid-row:3;margin:0}
+ #battle .arena{grid-row:4;height:100%;aspect-ratio:auto;min-height:0;max-height:none;padding-bottom:2%}
+ #battle .battle-controls{grid-row:5;margin:0;gap:8px}
+ #battle .foot{grid-row:6;margin:3px 0;font-size:12px}
+ #battle .padpanel{padding:6px}.pad-meta{gap:1px}.answer{margin:4px 0}.feedback{min-height:24px}
+}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">틈새놀이터 · HEONI STUDIO</div><div class="logo">수학 파이터즈</div></div><button type="button" class="small-btn" id="home" hidden>나가기</button></header>
 <section class="screen" id="lobby">
 <div class="hero"><div><div class="brand">MATH FIGHTERS</div><h1>계산 실력으로<br><strong>격투 챔피언!</strong></h1><p>정답을 입력하면 캐릭터가 공격해요. 연속 정답 4번이면 필살기! 친구와 같은 화면에서 겨뤄 보세요.</p><div class="legend"><span>1인 / 2인</span><span>주관식 계산</span><span>16종 파이터</span><span>라운드당 패스 3회</span><span>단계별 난이도</span><span>1인 15명 연속 대전</span></div></div><div class="hero-art" id="heroArt"></div></div>
