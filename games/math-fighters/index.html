@@ -30,6 +30,20 @@
 @media (max-width:640px){.wrap{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}#battle .arena{max-height:none;min-height:0;aspect-ratio:16/9;height:auto}.battle-controls{gap:4px}.padpanel{padding:3px}.keys{gap:2px}.keys button{min-height:44px}.skip-btn{min-height:44px}}
 @media (max-width:360px){.keys .clear,.keys .submit{font-size:14px;white-space:nowrap}.pad-meta{font-size:10px}.tier-label{font-size:10px}.skip-btn{min-width:58px;padding-inline:4px;font-size:11px}}
 @media (orientation:landscape) and (max-height:540px){#battle .arena{aspect-ratio:auto;height:clamp(85px,27dvh,122px);min-height:0;max-height:none}.battle-controls{gap:5px}.padpanel{padding:3px}.arcade-progress{padding:3px 7px;margin-bottom:2px}.keys button{min-height:44px}}
+
+/* Keep the full keypad on screen on desktop/tablet; only the arena flexes. */
+@media(min-width:641px) and (min-height:541px){
+ .wrap:has(#battle:not([hidden])){display:flex;flex-direction:column;height:100dvh;min-height:0;padding-top:8px;padding-bottom:8px}
+ .wrap:has(#battle:not([hidden]))>.top{flex:0 0 auto;margin-bottom:4px}
+ #battle:not([hidden]){flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto minmax(90px,1fr) auto auto;gap:3px;overflow-y:auto}
+ #battle #arcadeProgress{grid-row:1;margin:0}
+ #battle #roundText{grid-row:2;margin:0}
+ #battle .hud{grid-row:3;margin:0}
+ #battle .arena{grid-row:4;height:100%;aspect-ratio:auto;min-height:0;max-height:none;padding-bottom:2%}
+ #battle .battle-controls{grid-row:5;margin:0;gap:8px}
+ #battle .foot{grid-row:6;margin:3px 0;font-size:12px}
+ #battle .padpanel{padding:6px}.pad-meta{gap:1px}.answer{margin:4px 0}.feedback{min-height:24px}
+}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">틈새놀이터 · HEONI STUDIO</div><div class="logo">수학 파이터즈</div></div><button type="button" class="small-btn" id="home" hidden>나가기</button></header>
 <section class="screen" id="lobby">
 <div class="hero"><div><div class="brand">MATH FIGHTERS</div><h1>계산 실력으로<br><strong>격투 챔피언!</strong></h1><p>정답을 입력하면 캐릭터가 공격해요. 연속 정답 4번이면 필살기! 친구와 같은 화면에서 겨뤄 보세요.</p><div class="legend"><span>1인 / 2인</span><span>주관식 계산</span><span>16종 파이터</span><span>라운드당 패스 3회</span><span>단계별 난이도</span><span>1인 15명 연속 대전</span></div></div><div class="hero-art" id="heroArt"></div></div>
