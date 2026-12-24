@@ -1,9 +1,50 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>달빛 조율점 · 밤 기차역</title><link rel="stylesheet" href="station.css">
+<style>
+/* Night-train arcade. Layout, game state and all controls remain unchanged. */
+:root{color-scheme:dark;--ink:#eef4ff;--muted:#aebed7;--deep:#0b1429;--panel:#172846;--line:#3c5478;--sun:#ffd57e;--mint:#8fe8d0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:var(--deep);color:var(--ink)}
+body{min-height:100dvh;background:radial-gradient(ellipse at 73% 6%,#3b396f 0,transparent 42%),radial-gradient(ellipse at 7% 70%,#19334b 0,transparent 40%),linear-gradient(166deg,#101b36,#081122 78%);margin:0;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:670px;padding:clamp(12px,3vw,24px);position:relative}
+header{gap:10px}header a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #536b90;background:#182b49;border-radius:12px;padding:0 12px;color:#e2edff;font-weight:800;font-size:13px}
+button{min-height:44px;border:1px solid #536d91;border-radius:12px;background:linear-gradient(#2a4165,#1b2e4e);color:var(--ink);padding:7px 12px;font-weight:800;box-shadow:0 3px 0 #050b1a;transition:background-color .15s,box-shadow .15s,transform .15s}
+button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #050b1a}button:focus-visible,a:focus-visible{outline:3px solid #ffe59b;outline-offset:3px}
+#sound{font-size:13px}#sound[aria-pressed="true"]{color:#102920;background:#8fe8d0;border-color:#cbffee}
+.station-hero{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:92px;margin:12px 0 8px;border:1px solid #576d95;border-radius:19px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 86% 26%,#eeddad29,transparent 35%),linear-gradient(127deg,#22385b,#141e3f 67%,#383563);box-shadow:0 5px 0 #050b19}
+.station-hero>div{position:relative;z-index:1;flex:1}.station-hero .eyebrow{font-size:10px;letter-spacing:.16em;font-weight:900;color:#bed0f0;margin:0 0 5px}
+h1{font-family:inherit;line-height:1;letter-spacing:-.06em;font-size:clamp(27px,7.2vw,43px);margin:0;color:#fff0c8;text-shadow:0 2px #51432e;font-weight:1000}h1 span{color:#ffe49a}
+.station-hero p{margin:6px 0 0;color:#dce6fb;font-size:13px}
+.station-art{flex:0 0 auto;width:clamp(82px,28vw,165px);height:auto;filter:drop-shadow(0 3px 5px #081126)}
+.rail-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#b6c8e9;margin:15px 0 5px;display:flex;justify-content:space-between;align-items:center}
+.rail-label span{color:#ffd57e}.rail{border:0;padding:5px 6px;gap:5px;background:#111b30;border-radius:12px;box-shadow:inset 0 0 0 1px #344b6b;counter-reset:coach}
+.rail span{flex:1;min-width:0;height:23px;background:linear-gradient(#344b6c,#243452);border:1px solid #526888;border-radius:6px;position:relative;counter-increment:coach}
+.rail span:before{content:counter(coach);display:grid;place-items:center;position:absolute;inset:0;font-size:10px;font-weight:900;color:#bad0ed}.rail span.lit{background:linear-gradient(#ffe49d,#dbad64);border-color:#ffebbf;box-shadow:0 0 10px #ffdb7944}.rail span.lit:before{content:"✓";color:#3d2e1f}
+#work{margin-top:12px}#work .heading{gap:6px}h2{font-family:inherit;font-size:clamp(16px,4.5vw,22px);font-weight:1000;margin:0;letter-spacing:-.035em}.heading span{white-space:nowrap;font-weight:900;color:#211f33;background:#ffd57e;border:1px solid #fff0bd;border-radius:11px;padding:6px 11px}
+#work>p{font-size:13px;color:#c6d6ee;margin:6px 0 10px}
+.paper{color-scheme:dark;background:linear-gradient(154deg,#1b2b48,#14253d);color:#eaf4ff;border:1px solid #4a6589;border-radius:20px;padding:clamp(8px,2vw,15px);box-shadow:0 5px 0 #070d1a}
+.paper .line strong,.paper h3{font-family:inherit;font-size:13px;letter-spacing:.045em;font-weight:900;color:#ffe1a0}.paper .line{margin-bottom:6px}.paper h3{border:0;margin:10px 0 6px;padding:0;color:#9cdbf1}.paper #listen{font-size:12px;background:#2e4060}
+.row{gap:clamp(3px,1.3vw,6px);background:#101a2e;border:1px solid #334d6d;border-radius:13px;padding:5px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.note{border-radius:9px;border:1px solid #6a85a6;background:linear-gradient(#3b5986,#2e456b);color:#e8f2ff;position:relative;min-width:0;min-height:66px;padding:7px 3px 5px;box-shadow:0 2px 0 #07152b}
+#target .note{background:linear-gradient(#344873,#293a5a);border-color:#8b829a;color:#ffe5a1}
+.note b{font-size:clamp(24px,6vw,32px);line-height:1.08;text-shadow:0 2px 0 #0715285e}.note small{font-size:12px;font-weight:800;line-height:1.3}
+.note.match{color:#153a3b;background:linear-gradient(#b2f3da,#75cbbd);border-color:#c7ffe8;box-shadow:0 2px 0 #258c82}.note i{top:3px;right:6px;color:#175643;font-size:12px;font-weight:1000}
+.beat{outline:3px solid #ffe0a2;outline-offset:-3px;box-shadow:0 0 12px #fde29f8b!important}
+#handles{margin:8px calc(50% / var(--n)) 0;gap:1px;grid-template-columns:repeat(calc(var(--n) - 1),minmax(44px,1fr))}
+.knob{min-width:44px;min-height:44px;width:clamp(44px,11vw,55px);height:clamp(44px,11vw,55px);padding:0;border-radius:50%;background:radial-gradient(circle at 33% 20%,#fff1cc,#e2b66a 44%,#b77d3f);border:2px solid #fce5b5;color:#392517;font-size:12px;font-weight:1000;box-shadow:0 4px 0 #7a4d29,inset 0 0 0 3px #6e452b52}
+.knob.mark{outline:3px dashed #8ff7c9;outline-offset:4px;box-shadow:0 3px 0 #7a4d29,0 0 16px #8ff7c97a}
+#preview{color:#c3d7ef;font-size:12px;font-weight:750;min-height:18px;padding:6px 0 0;text-align:center}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.tools button{padding:7px 5px;font-size:13px}
+#hint{color:#ffdc91;background:#3b344b;border-color:#967951}
+#status{font-size:13px;font-weight:700;color:#aee7d6;min-height:1.5em;line-height:1.5;margin:13px 0 8px}
+#next,#again{width:100%;background:linear-gradient(#ffe3a1,#ffc36c);border-color:#ffe9bf;color:#24273b;box-shadow:0 4px 0 #93643d;font-weight:1000}
+#final{padding:18px;border:1px solid #567395;border-radius:20px;margin-top:14px;background:linear-gradient(140deg,#2d4567,#192b44);text-align:center}#final h2{font-size:25px;color:#ffe4a0}#final p{color:#e5f1ff;font-weight:800}
+#final button{width:100%;margin:4px 0}#final[hidden],#work[hidden],#next[hidden]{display:none!important}
+@media(max-width:360px){main{padding:9px}.station-hero{padding:9px 10px}.station-hero p{font-size:12px}.paper{padding:7px}.note{min-height:56px}.row{gap:3px;padding:4px}.tools button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 <main><header><a href="../../index.html">← 게임 목록</a><button id="sound" aria-pressed="false">소리 꺼짐</button></header>
-<h1>달빛 조율점 <span aria-hidden="true">☾</span></h1>
-<div class="rail" aria-label="완성한 마디" id="ticket"></div>
+<div class="station-hero"><div><p class="eyebrow">MOON TUNER · NIGHT EXPRESS</p><h1>달빛 조율점 <span aria-hidden="true">☾</span></h1><p>여섯 개의 마디, 하나의 첫차 이야기</p></div><svg class="station-art" viewBox="0 0 150 90" role="presentation" aria-hidden="true"><defs><linearGradient id="coach" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5fbfc3"/><stop offset="1" stop-color="#32637f"/></linearGradient></defs><circle cx="118" cy="19" r="13" fill="#ffe0a0"/><circle cx="123" cy="14" r="11" fill="#3a3765"/><g fill="#e8dbba"><circle cx="8" cy="14" r="1.5"/><circle cx="59" cy="10" r="1.2"/><circle cx="95" cy="30" r="1.5"/><circle cx="138" cy="42" r="1.4"/></g><path fill="#101e39" d="M0 57L64 24 126 58v17H0z"/><path fill="none" stroke="#92bad8" stroke-width="2" d="M0 57L64 24 126 58M2 78h143M12 84h125"/><rect x="20" y="44" width="111" height="31" rx="11" fill="url(#coach)" stroke="#a6dbd7" stroke-width="2"/><path fill="#203652" d="M24 68h103v5H24z"/><g fill="#ffdb83" stroke="#f9ecd1"><rect x="30" y="50" width="17" height="13" rx="3"/><rect x="53" y="50" width="17" height="13" rx="3"/><rect x="76" y="50" width="17" height="13" rx="3"/><rect x="99" y="50" width="17" height="13" rx="3"/></g><g fill="#14263e" stroke="#96aeb9"><circle cx="40" cy="75" r="5"/><circle cx="111" cy="75" r="5"/></g><path fill="#ffde9a" d="M131 61h7v5h-7z"/></svg></div>
+<div class="rail-label">승차권 · 완성한 마디 <span>01 — 06</span></div><div class="rail" aria-label="완성한 마디" id="ticket"></div>
 <section id="work"><div class="heading"><h2 id="scene"></h2><span id="count"></span></div>
 <p>손잡이를 돌려 위 악보와 같은 모양을 만드세요.</p>
 <section class="paper" aria-label="조율대"><div class="line"><strong>목표 악보</strong><button id="listen">▷ 목표 듣기</button></div>
