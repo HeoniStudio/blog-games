@@ -41,6 +41,29 @@ p{color:var(--muted)}small{color:#adc5e5;font-weight:800}
 @media(max-width:355px){body{padding:8px}.board{padding:6px;gap:4px}.cell{border-radius:8px}.stat{padding:8px 6px}.stat:before{right:7px;top:7px;width:4px;height:4px}.queue{padding:6px}.intro{padding:9px 10px}}
 @media(min-width:570px) and (max-height:550px){body{padding:7px 10px}main{width:min(100%,780px);column-gap:12px;grid-template-columns:minmax(245px,1fr) minmax(245px,1fr)}.intro{margin:4px 0 0;padding:7px 10px}.intro h1{font-size:29px}.intro p{font-size:12px}.pop-art{width:76px}.stats{margin:5px 0}.stat{padding:5px 7px}.stat b{font-size:22px}.queue{margin-bottom:4px;padding:5px 7px}.mini{width:38px;height:38px;font-size:20px}.mini.next{width:30px;height:30px;font-size:17px}.board{padding:6px;gap:4px}.actions{margin:5px 0}.tutorial{padding:5px 8px;margin-top:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Arcade-wide shell: one gutter source, responsive safe areas, no fixed height. */
+:root{--game-gutter:20px}
+@media(max-width:900px){:root{--game-gutter:12px}}
+@media(max-width:640px){:root{--game-gutter:8px}}
+body{margin:0;padding:0}
+main{box-sizing:border-box;width:100%;max-width:860px;min-width:0;margin-inline:auto;padding-block:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-bottom,0px));padding-inline:max(var(--game-gutter),env(safe-area-inset-left,0px)) max(var(--game-gutter),env(safe-area-inset-right,0px))}
+/* Keep all 25 cells square; widen the shell rather than stretching the board. */
+ .board-wrap{width:100%;max-width:100%;margin-inline:auto;min-width:0}
+.board{grid-template-columns:repeat(5,minmax(44px,1fr))}
+.cell{aspect-ratio:1;min-width:0;min-height:44px}
+.intro,.stats,.queue,.actions,.tutorial{min-width:0}
+@media(min-width:700px), (min-width:570px) and (max-height:550px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+ header{grid-column:1/-1}
+ .intro,.stats,.queue,.tutorial,.actions{grid-column:1}
+ .board-wrap{grid-column:2;grid-row:2/7;width:100%;max-width:100%;align-self:start}
+}
+@media(min-width:570px) and (max-height:550px){
+ main{padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px))}
+ .board-wrap{width:min(100%,max(260px,calc(100dvh - 56px)))}
+}
+.overlay{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 </style></head><body>
 <main>
 <header><a href="../../index.html">← 틈새놀이터</a><span class="tag">숫자 퍼즐</span></header>
