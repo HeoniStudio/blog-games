@@ -389,6 +389,16 @@ header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;w
   #screen-play>.scoreboard{margin-bottom:8px}
 }
 
+
+/* Keep all cards reachable on tablets; preserve the original 3:4 card ratio. */
+@media(min-width:641px) and (orientation:portrait){
+ #screen-play>.board{grid-template-columns:repeat(4,minmax(0,144px))}
+ #screen-play>.board:has(.cell:nth-child(13)){grid-template-columns:repeat(5,minmax(0,144px))}
+ #screen-play>.board:has(.cell:nth-child(21)){grid-template-columns:repeat(7,minmax(44px,1fr))}
+}
+@media(min-width:641px) and (orientation:landscape) and (min-height:521px){
+ #screen-play>.board:has(.cell:nth-child(13)){grid-template-columns:repeat(var(--cols,4),minmax(0,clamp(44px,calc((100dvh - 230px)*.175),144px)))}
+}
 </style>
 </head>
 <body>
