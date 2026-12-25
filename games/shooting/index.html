@@ -357,6 +357,19 @@ body:has(#screen-play:not(.hidden)){padding-block:0}
  #screen-play .canvas-wrap{width:min(100%,560px,calc((100dvh - 145px)*.64285714))}
  @supports(width:100cqw){#screen-play .canvas-wrap{width:min(100cqw,560px,calc(100cqh*.64285714))}}
 }
+
+/* Daylight palette: color-only, game state and geometry unchanged. */
+
+html,body{background:radial-gradient(ellipse at 70% 0,#cedeff,transparent 65%),linear-gradient(145deg,#f7fbff,#e5f2fc);color:#25405b}
+header h1{color:#183d66}header p,.flight-meta{color:#315677}header{border-bottom-color:#b5d1e9}
+.card,#screen-play{background:linear-gradient(155deg,#fff,#eaf5ff);border-color:#b0cee4;box-shadow:0 5px 0 #b6d0e5}
+.home-link,.link-btn{background:#fff;border-color:#8eb4d2;color:#21527c}
+.flight-banner{background:linear-gradient(145deg,#d5edff,#a6d5f7);border-color:#91b8d7}.flight-hero-copy small,.flight-hero-copy p{color:#244d70}.flight-hero-copy strong{color:#15395e}
+.diff-title{color:#344f6b}.diff-option{background:#fff;color:#24435d;border-color:#8eb4d2}.diff-option.selected{background:#ffdec5;color:#753c25;border-color:#c7794e}
+.howto{background:#eef8ff;color:#36536d;border-color:#b5d0e5}.howto b{color:#185b8b}
+.canvas-wrap{box-shadow:0 0 0 3px #d0e4f4,0 0 20px #428fea2f}
+.result-text{color:#1c4169}.result-stats{background:#eef8ff;color:#34526c;border-color:#b5d0e5}
+
 </style>
 </head>
 <body>
