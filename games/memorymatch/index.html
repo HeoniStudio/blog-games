@@ -399,6 +399,27 @@ header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;w
 @media(min-width:641px) and (orientation:landscape) and (min-height:521px){
  #screen-play>.board:has(.cell:nth-child(13)){grid-template-columns:repeat(var(--cols,4),minmax(0,clamp(44px,calc((100dvh - 230px)*.175),144px)))}
 }
+
+/* Daylight palette: color-only, game state and geometry unchanged. */
+ :root{--day-glow:#e4d6ff;--day-bg:#f2efff;--day-panel:#f7f3ff;--day-border:#cbbbe8;--day-title:#573592}
+:root{color-scheme:light;--text:#26334b;--sub:#4b5c73;--card:#fff;--line:#bdcce0}
+html,body{background:radial-gradient(ellipse at 10% 0,var(--day-glow),transparent 58%),linear-gradient(155deg,#fff,var(--day-bg));color:var(--text)}
+header{background:linear-gradient(135deg,#fff,var(--day-panel));border-color:var(--day-border);box-shadow:0 5px 0 #b8c4d54d}
+header h1{color:var(--day-title);text-shadow:none}.arcade-brand,header p{color:#485b74}
+.card{background:linear-gradient(160deg,#fff,var(--day-panel));border-color:var(--day-border);box-shadow:0 5px 0 #b8c4d54d}
+.home-link,.link-btn,.btn-quit{background:#fff;color:#293e59;border-color:#8199b5;box-shadow:0 3px 0 #b5c4d5}
+.diff-title,.diff-option,.diff-option .diff-sub{color:#35475d}.diff-option{background:#fff;border-color:#9eafc5}.diff-option.selected,.diff-option.selected .diff-sub{color:#14213b}
+.howto,.scoreboard{background:#fff;border-color:var(--day-border);color:#394c63}.howto b,.result-text,.score-item .value{color:var(--day-title)}
+.score-item .label,.result-stats,.ended-msg{color:#43556b}.score-item.o-score .value,.score-item.p2 .value{color:#155b85}
+.score-item.active{background:var(--day-panel);border-color:var(--day-title);box-shadow:0 0 0 1px var(--day-title) inset}
+.score-item.o-score.active,.score-item.p2.active{background:#e4f5ff;border-color:#2676a3;box-shadow:0 0 0 1px #2676a3 inset}
+.result-emoji{background:radial-gradient(circle,#fff5ca,var(--day-panel));box-shadow:0 0 20px #ead48455}
+button:focus-visible,a:focus-visible,.diff-option:focus-visible{outline-color:#285f9c}
+
+.ranking{background:#fff;border-color:#c8b9e9}.ranking h2{color:#573592}.rank-caption,.rank-notice,.rank-table,.rank-table .rank-empty{color:#455570}.rank-table th{color:#3b4262;background:#eee7ff}.rank-table th,.rank-table td{border-bottom-color:#d8cee9}.rank-table .rank-own{background:#eee4ff;color:#402277}.rank-table .rank-medal{background:#fff0c8;color:#624412}.rank-current{color:#176746}.rank-form{background:#f1edff;border-color:#cbbbe8}.rank-form label{color:#37405a}.rank-form input{background:#fff;color:#26334b;border-color:#8b78ac}.rank-form input::placeholder{color:#61677c}.rank-error{color:#a5352e}
+.result-player-block{background:#f8f3ff}.result-player-block .rpc-label{color:#573592}.result-player-block.p2 .rpc-label{color:#155b85}.rpc-empty{color:#4b5c73}
+/* Faces and 3D transform chain intentionally unchanged. */
+
 </style>
 </head>
 <body>

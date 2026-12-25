@@ -366,6 +366,25 @@ header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;w
  #screen-play>.canvas-wrap:has(canvas[width="338"][height="442"]){--board-ratio:.764706}
  #screen-play>.canvas-wrap:has(canvas[width="338"][height="494"]){--board-ratio:.684211}
 }
+
+/* Daylight palette: color-only, game state and geometry unchanged. */
+ :root{--day-glow:#c9efdb;--day-bg:#eaf8ee;--day-panel:#f1fcf4;--day-border:#a5d2b5;--day-title:#176744}
+:root{color-scheme:light;--text:#26334b;--sub:#4b5c73;--card:#fff;--line:#bdcce0}
+html,body{background:radial-gradient(ellipse at 10% 0,var(--day-glow),transparent 58%),linear-gradient(155deg,#fff,var(--day-bg));color:var(--text)}
+header{background:linear-gradient(135deg,#fff,var(--day-panel));border-color:var(--day-border);box-shadow:0 5px 0 #b8c4d54d}
+header h1{color:var(--day-title);text-shadow:none}.arcade-brand,header p{color:#485b74}
+.card{background:linear-gradient(160deg,#fff,var(--day-panel));border-color:var(--day-border);box-shadow:0 5px 0 #b8c4d54d}
+.home-link,.link-btn,.btn-quit{background:#fff;color:#293e59;border-color:#8199b5;box-shadow:0 3px 0 #b5c4d5}
+.diff-title,.diff-option,.diff-option .diff-sub{color:#35475d}.diff-option{background:#fff;border-color:#9eafc5}.diff-option.selected,.diff-option.selected .diff-sub{color:#14213b}
+.howto,.scoreboard{background:#fff;border-color:var(--day-border);color:#394c63}.howto b,.result-text,.score-item .value{color:var(--day-title)}
+.score-item .label,.result-stats,.ended-msg{color:#43556b}.score-item.o-score .value,.score-item.p2 .value{color:#155b85}
+.score-item.active{background:var(--day-panel);border-color:var(--day-title);box-shadow:0 0 0 1px var(--day-title) inset}
+.score-item.o-score.active,.score-item.p2.active{background:#e4f5ff;border-color:#2676a3;box-shadow:0 0 0 1px #2676a3 inset}
+.result-emoji{background:radial-gradient(circle,#fff5ca,var(--day-panel));box-shadow:0 0 20px #ead48455}
+button:focus-visible,a:focus-visible,.diff-option:focus-visible{outline-color:#285f9c}
+
+.hud{background:#e2f5e7;color:#204c38;border-color:#75af91}.damage-notice{color:#9b3727}.controls-bar{background:#f2fff5;border-color:#a5d2b5}.dpad-btn{background:linear-gradient(#e5f8eb,#b6e2ca);border-color:#69a98a;color:#174e34;box-shadow:0 4px 0 #87b89c}.dpad-btn:active{background:#82cca6;color:#17482d}.canvas-wrap{border-color:#78aa89;box-shadow:0 4px 0 #b1d3b9,0 0 0 3px #d7f1e1}
+
 </style>
 </head>
 <body>

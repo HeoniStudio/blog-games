@@ -60,6 +60,21 @@
 #battle .combatant{max-width:min(260px,65cqh)}
 @media(max-width:640px){#battle .combatant{max-width:min(145px,65cqh)}}
 @media(max-height:540px) and (orientation:landscape){#battle .combatant{max-width:min(122px,65cqh)}}
+
+/* Daylight palette: color-only, game state and geometry unchanged. */
+
+:root{color-scheme:light;--ink:#203753;--muted:#4c5e76;--panel:#edf6ff;--line:#b0c7df}
+body{background:radial-gradient(ellipse at 20% 0,#ffe4c6,transparent 55%),linear-gradient(150deg,#fffaf1,#e8f3ff);color:var(--ink)}
+.brand,.roster-head small,.foot{color:#4b607d}.logo{color:#a85a14;text-shadow:1px 2px 0 #ffdca9}
+.small-btn,.mode,.level,.selectrow button{background:#fff;color:#27415f;border-color:#a3bbd4;box-shadow:0 3px 0 #b7c9dd}.mode.active,.level.active{color:#222039;background:#f9cf65}
+.selectrow strong{color:#8a4b16}.card{background:linear-gradient(145deg,#fff,#e9f4ff);border-color:#b5cbe0;color:#233d5a}.card .tag{color:#405b7b}.lock{color:#fff}
+.hero{background:linear-gradient(135deg,#ffebcf,#deefff);border-color:#c1cddd;box-shadow:0 5px 0 #c7d8e3}.hero h1,.hero p{color:#284361}.hero h1 strong{color:#9b5016}.legend{color:#334c68}.legend span{background:#fff}.vs{color:#9b5016;text-shadow:none}
+.clock,.clock small{color:#754813}.arcade-progress{color:#774916;background:#fff3d6;border-color:#dfc797}
+.arena{background:linear-gradient(#b4dcf4 0%,#d7ecfc 69%,#f2d9ab 70%,#c9b39a 72%,#a68e77 100%);border-color:#a7b6c8;box-shadow:0 5px 0 #c6d3e3}.arena:before{background:radial-gradient(circle at 50% 24%,#ffe4a4 0 8%,transparent 8.5%),repeating-linear-gradient(90deg,#7cabc655 0 17%,transparent 17% 25%)}.arena:after{background:repeating-linear-gradient(105deg,transparent 0 9%,#eadeca88 9.2% 9.6%,transparent 10% 16%)}
+.padpanel{background:#f5fbff;border-color:#75b3ce}.padpanel.p2{background:#fff3f6}.pad-top,.padpanel.p2 .pad-top{color:#304c69}.tier-label{color:#26623f}.combo{color:#8c5215}.question{background:#e3eef9;color:#273b56}.answer{background:#fff;color:#203753;box-shadow:inset 0 0 0 1px #b8cadf}.feedback,.cpu-info{color:#455c76}.feedback.bad{color:#9a342a}.feedback.good{color:#176c3c}.cpu-info strong{color:#8d4d15}.meter{background:#d4e4f4}
+.result{background:#fff;border-color:#b0c5de}.result h1,.stat strong{color:#8c5119}.stat,.error-list,.next-preview{background:#e9f4ff;color:#2c4968}.resub{color:#415b77}
+button:focus-visible,select:focus-visible{outline-color:#246194}
+
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">틈새놀이터 · HEONI STUDIO</div><div class="logo">수학 파이터즈</div></div><button type="button" class="small-btn" id="home" hidden>나가기</button></header>
 <section class="screen" id="lobby">
 <div class="hero"><div><div class="brand">MATH FIGHTERS</div><h1>계산 실력으로<br><strong>격투 챔피언!</strong></h1><p>정답을 입력하면 캐릭터가 공격해요. 연속 정답 4번이면 필살기! 친구와 같은 화면에서 겨뤄 보세요.</p><div class="legend"><span>1인 / 2인</span><span>주관식 계산</span><span>16종 파이터</span><span>라운드당 패스 3회</span><span>단계별 난이도</span><span>1인 15명 연속 대전</span></div></div><div class="hero-art" id="heroArt"></div></div>
