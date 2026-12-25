@@ -64,6 +64,15 @@ main{box-sizing:border-box;width:100%;max-width:860px;min-width:0;margin-inline:
  .board-wrap{width:min(100%,max(260px,calc(100dvh - 56px)))}
 }
 .overlay{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+
+.rankbox{margin:12px 0 4px;border:1px solid #baddd4;padding:12px;border-radius:16px;background:#f0faf5;color:#204331;text-align:left}
+.rankbox h3{margin:0 0 8px;font-size:16px}.rankbox ol{margin:4px 0;padding:0;list-style:none}
+.rankbox li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid #c9e2d4;font-size:14px}.rankbox li:last-child{border-bottom:0}.rankbox li b{text-align:right}.rankbox li span{overflow-wrap:anywhere}.rankbox .empty{display:block;color:#567b68}.rankbox small{color:#416858;display:block;margin-top:6px;font-size:13px}
+#rank-name-area label{display:block;font-weight:800;margin:10px 0 5px}
+#rank-nick{font:inherit;width:100%;border:1px solid #82b59b;border-radius:10px;padding:10px;box-sizing:border-box;background:white;color:#203e30}
+.rank-buttons{display:flex;gap:8px;margin:8px 0}.rank-buttons button{flex:1;min-height:44px;font-size:14px}.rank-buttons button.secondary{background:#e8f4eb;color:#254d39}
+.modal{max-height:calc(100dvh - 28px);overflow-y:auto}
+#rank-retry{background:#e8f4eb;color:#28533d;min-height:44px;margin:6px 0}
 </style></head><body>
 <main>
 <header><a href="../../index.html">← 틈새놀이터</a><span class="tag">숫자 퍼즐</span></header>
@@ -72,9 +81,10 @@ main{box-sizing:border-box;width:100%;max-width:860px;min-width:0;margin-inline:
 <section class="queue"><div class="queue-pair"><div><small>현재</small><div class="mini" id="current" data-n="1">1</div></div><span aria-hidden="true">→</span><div><small>다음</small><div class="mini next" id="next" data-n="1">1</div></div></div><div><small>연쇄 합체</small><div class="combo" id="combo">0 COMBO</div></div></section>
 <div class="board-wrap" id="wrap"><div id="board" class="board" aria-label="숫자 퍼즐 게임판"></div></div>
 <div class="actions"><div class="note" id="note" role="status" aria-live="polite">빈칸을 골라 첫 숫자를 놓으세요.</div><button id="reset">새 게임</button></div>
-<section class="tutorial"><b>게임 방법</b><p>빈칸에 숫자를 놓아요. 같은 숫자 3개 이상이 가로·세로로 이어지면 다음 숫자로 변해요!</p><div class="example" aria-label="1 세 개가 2 하나로 합체"><i>1</i><i>1</i><i>1</i> → <i>2</i></div><p>PC에서는 방향키로 칸을 고르고 Enter 또는 Space로 놓을 수 있어요. 빈칸이 없으면 게임 끝! 최고 점수는 이 브라우저에 저장돼요.</p></section>
+<section class="tutorial"><b>게임 방법</b><p>빈칸에 숫자를 놓아요. 같은 숫자 3개 이상이 가로·세로로 이어지면 다음 숫자로 변해요!</p><div class="example" aria-label="1 세 개가 2 하나로 합체"><i>1</i><i>1</i><i>1</i> → <i>2</i></div><p>PC에서는 방향키로 칸을 고르고 Enter 또는 Space로 놓을 수 있어요. 빈칸이 없으면 게임 끝! 개인 최고 점수는 이 브라우저에, 공용 TOP 10은 서버에 저장돼요.</p></section>
+<section class="rankbox" id="public-ranks"><h3>🏆 공용 TOP 10</h3><ol id="rank-main"><li class="empty">순위를 불러오는 중…</li></ol><small>다른 기기에서도 같은 순위가 보여요.</small></section>
 </main>
-<div id="overlay" class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">숫자 톡톡에 오신 걸 환영해요!</h2><p id="modal-text">같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!</p><button id="confirm">게임 시작</button><button id="cancel" class="secondary" hidden>계속하기</button></section></div>
+<div id="overlay" class="overlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h2 id="modal-title">숫자 톡톡에 오신 걸 환영해요!</h2><p id="modal-text">같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!</p><div id="rank-end" class="rankbox" hidden><h3>🏆 공용 TOP 10</h3><small id="rank-message" role="status" aria-live="polite"></small><ol id="rank-result"></ol><div id="rank-name-area" hidden><label for="rank-nick">랭킹 이름을 남겨 볼까요?</label><input id="rank-nick" maxlength="12" placeholder="닉네임 (선택)" autocomplete="off" aria-describedby="rank-name-tip"><small id="rank-name-tip">개인정보 대신 닉네임을 써 주세요. 입력하지 않으면 플레이어로 남아요.</small><div class="rank-buttons"><button id="rank-save" type="button">이름 등록</button><button id="rank-skip" type="button" class="secondary">건너뛰기</button></div></div><button id="rank-retry" class="secondary" hidden type="button">순위 다시 확인</button></div><button id="confirm">게임 시작</button><button id="cancel" class="secondary" hidden>계속하기</button></section></div>
 <script>
 "use strict";
 const SIZE=5;
@@ -92,9 +102,32 @@ function resolveTurn(board,index,value){
  for(;;){const ids=groupAt(b,index);if(ids.length<3)break;const before=b.slice(),level=b[index]+1;for(const i of ids)b[i]=0;b[index]=level;chain++;const points=ids.length*level*chain;score+=points;stages.push({ids,before,after:b.slice(),index,level,points,chain});}
  return {board:b,placed,stages,score,chain,over:b.every(Boolean)};
 }
-function nextNumber(turnIndex,rng=Math.random){if(turnIndex<3)return 1;const r=rng();return r<.6?1:r<.9?2:3;}
+function randomAt(seed,t){let x=(seed+Math.imul((t+1),0x9e3779b9))>>>0;x=Math.imul(x^(x>>>16),0x21f0aaad);x=Math.imul(x^(x>>>15),0x735a2d97);return ((x^(x>>>15))>>>0)/4294967296;}
+function nextNumber(turnIndex,rng=Math.random){if(turnIndex<3)return 1;const r=rankSession?randomAt(rankSession.seed,turnIndex):rng();return r<.6?1:r<.9?2:3;}
 const $=id=>document.getElementById(id), boardEl=$("board"),wrap=$("wrap"),cells=[];
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const RANK_API="https://heoni-number-pop-ranking.frilledbeaver2.chatgpt.site/api/";
+let rankSession=null,rankMoves=[],rankRun=0,rankFinishState="idle",rankPending=false,starting=false;
+async function rankFetch(path,data){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{const res=await fetch(RANK_API+path,{method:data===undefined?"GET":"POST",headers:data===undefined?{}:{"Content-Type":"application/json"},body:data===undefined?undefined:JSON.stringify(data),cache:"no-store",signal:ctl.signal,keepalive:path==="finish"});const d=await res.json();if(!res.ok)throw new Error(d.error||"서버 연결 실패");return d;}finally{clearTimeout(timer);}}
+function renderRanks(id,entries,msg){const el=$(id);el.replaceChildren();if(!Array.isArray(entries)||!entries.length){const li=document.createElement("li");li.className="empty";li.textContent=msg||"아직 등록된 기록이 없어요. 첫 기록에 도전!";el.append(li);return;}for(const v of entries){const li=document.createElement("li"),r=document.createElement("span"),n=document.createElement("span"),p=document.createElement("b");r.textContent=v.rank+"위";n.textContent=v.name;p.textContent=Number(v.score).toLocaleString("ko-KR")+"점";li.append(r,n,p);el.append(li);}}
+async function refreshRanks(){try{const d=await rankFetch("leaderboard");renderRanks("rank-main",d.entries);return d.entries}catch{renderRanks("rank-main",[],"서버 연결이 원활하지 않아요.");return null}}
+function rankMessage(msg){$("rank-message").textContent=msg}
+async function finishRank(run=rankRun){if(run!==rankRun||rankPending||rankFinishState==="done")return;rankPending=true;$("rank-retry").hidden=true;$("rank-name-area").hidden=true;$("rank-nick").value="";rankMessage("순위를 확인하고 있어요…");
+try{if(!rankSession){const entries=await refreshRanks();if(run!==rankRun)return;renderRanks("rank-result",entries,entries===null?"순위를 불러오지 못했어요.":"");rankMessage("이번 게임은 오프라인으로 진행되어 개인 최고 점수만 기록됩니다.");rankFinishState="done";return}
+const d=await rankFetch("finish",{id:rankSession.id,moves:rankMoves});if(run!==rankRun)return;renderRanks("rank-result",d.entries);renderRanks("rank-main",d.entries);if(d.score!==score){rankMessage("점수를 확인하지 못해 이름 등록을 생략합니다.");rankFinishState="done";return}
+if(d.rank!==null){rankMessage(d.rank+"위 달성! 기본 이름으로 등록되었어요.");$("rank-name-area").hidden=false;$("rank-save").disabled=false;$("rank-skip").disabled=false;}else rankMessage("이번에는 TOP 10에 들지 못했어요. 다음 도전!");
+rankFinishState="done";
+}catch(e){if(run!==rankRun)return;rankMessage("순위 저장이 지연됐어요. 다시 확인해 주세요.");$("rank-retry").hidden=false;rankFinishState="retry";}finally{if(run===rankRun){rankPending=false;$("confirm").disabled=false}}}
+async function saveRankName(){if(!rankSession||rankPending)return;const run=rankRun,raw=$("rank-nick").value.trim();if(raw&&(!/^[\p{L}\p{N} _-]+$/u.test(raw.normalize("NFKC"))||[...raw.normalize("NFKC")].length>12)){rankMessage("한글, 영문, 숫자, 공백, - 및 _를 12자까지 입력해 주세요.");return}rankPending=true;$("rank-save").disabled=true;$("rank-skip").disabled=true;$("confirm").disabled=true;
+try{const d=await rankFetch("name",{id:rankSession.id,name:raw});if(run!==rankRun)return;renderRanks("rank-result",d.entries);renderRanks("rank-main",d.entries);rankMessage(d.rank===null?"다른 기록이 올라와 순위 밖이 되었어요.":d.rank+"위 기록을 등록했어요!");$("rank-name-area").hidden=true;$("confirm").focus();}
+catch{if(run===rankRun){rankMessage("이름 등록에 실패했어요. 다시 시도해 주세요. 기본 이름은 유지됩니다.");$("rank-save").disabled=false;$("rank-skip").disabled=false;}}
+finally{if(run===rankRun){rankPending=false;$("confirm").disabled=false}}
+}
+$("rank-save").addEventListener("click",saveRankName);
+$("rank-skip").addEventListener("click",()=>{$("rank-name-area").hidden=true;rankMessage("기본 이름으로 등록했어요.");$("confirm").focus()});
+$("rank-retry").addEventListener("click",()=>{rankFinishState="retry";finishRank()});
+$("rank-nick").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveRankName()}});
+refreshRanks();
 const KEY="heoni-number-pop-best-v1";let best=0;
 try{const raw=localStorage.getItem(KEY);if(raw!==null){const n=Number(raw);if(Number.isSafeInteger(n)&&n>=0)best=n;}}catch{}
 let board=Array(25).fill(0),score=0,shown=0,highest=0,turn=0,current=1,next=1,combo=0,started=false,over=false,busy=false,token=0,cursor=0,modal="start",animations=new Set(),effects=new Set(),timers=new Set(),raf=0;
@@ -115,13 +148,14 @@ function position(el,r){Object.assign(el.style,{left:r.left+"px",top:r.top+"px",
 function countTo(value,t,duration=220){const from=shown,start=performance.now();cancelAnimationFrame(raf);function tick(now){if(t!==token)return;const f=Math.min(1,(now-start)/duration);shown=Math.round(from+(value-from)*f);$("score").textContent=String(shown);if(f<1)raf=requestAnimationFrame(tick);}if(reduced.matches){shown=value;hud();}else raf=requestAnimationFrame(tick);}
 function particles(i,t){const r=rect(i);for(let j=0;j<6;j++){const el=fx(document.createElement("span"));el.className="spark";el.style.left=(r.left+r.width/2)+"px";el.style.top=(r.top+r.height/2)+"px";const angle=j*Math.PI/3;animation(el,[{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+Math.cos(angle)*r.width*.8+"px,"+Math.sin(angle)*r.height*.8+"px) scale(.3)",opacity:0}],300,t);wait(300,t).then(()=>removeFx(el));}}
 function floatPoints(i,points,t){const r=rect(i),el=fx(document.createElement("span"));el.className="float-score";el.style.left=(r.left+r.width*.25)+"px";el.style.top=r.top+"px";el.textContent="+"+points;animation(el,[{transform:"translateY(0)",opacity:1},{transform:"translateY(-30px)",opacity:0}],400,t);wait(400,t).then(()=>removeFx(el));}
-function showModal(type){modal=type;$("overlay").hidden=false;$("cancel").hidden=type!=="reset";$("modal-title").textContent=type==="over"?"게임 오버!":type==="reset"?"새 게임을 시작할까요?":"숫자 톡톡에 오신 걸 환영해요!";$("modal-text").textContent=type==="over"?"점수 "+score+"점 · 최고 점수 "+best+"점. 다시 도전해 보세요!":type==="reset"?"현재 진행은 사라지지만 최고 점수는 유지돼요.":"같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!";$("confirm").textContent=type==="reset"?"새 게임 시작":type==="over"?"다시 하기":"게임 시작";$("confirm").focus();}
+function showModal(type){modal=type;$("rank-end").hidden=type!=="over";if(type==="over"){if(rankFinishState!=="done"){ $("confirm").disabled=true;finishRank(); }}else{$("confirm").disabled=false;}$("overlay").hidden=false;$("cancel").hidden=type!=="reset";$("modal-title").textContent=type==="over"?"게임 오버!":type==="reset"?"새 게임을 시작할까요?":"숫자 톡톡에 오신 걸 환영해요!";$("modal-text").textContent=type==="over"?"점수 "+score+"점 · 최고 점수 "+best+"점. 다시 도전해 보세요!":type==="reset"?"현재 진행은 사라지지만 최고 점수는 유지돼요.":"같은 숫자 3개 이상을 가로·세로로 이어 보세요. 첫 세 숫자는 모두 1이에요!";$("confirm").textContent=type==="reset"?"새 게임 시작":type==="over"?"다시 하기":"게임 시작";$("confirm").focus();}
 function hideModal(){modal=null;$("overlay").hidden=true;}
-function newGame(){clearMotion();board=Array(25).fill(0);score=shown=highest=turn=combo=0;current=nextNumber(0);next=nextNumber(1);busy=over=false;started=true;hideModal();render();hud();$("note").textContent="빈칸을 골라 첫 숫자를 놓으세요.";focusCell(0);}
+async function newGame(){if(starting||rankPending)return;starting=true;clearMotion();busy=false;started=false;over=false;rankRun++;rankPending=false;rankSession=null;rankMoves=[];rankFinishState="idle";$("rank-name-area").hidden=true;$("rank-end").hidden=true;$("confirm").disabled=true;$("modal-text").textContent="순위 서버에 연결 중…";
+try{const d=await rankFetch("start",{});rankSession=d;}catch{}finally{$("confirm").disabled=false;starting=false;}board=Array(25).fill(0);score=shown=highest=turn=combo=0;current=nextNumber(0);next=nextNumber(1);busy=over=false;started=true;hideModal();render();hud();$("note").textContent=rankSession?"빈칸을 골라 첫 숫자를 놓으세요.":"서버 연결이 안 돼 이번 게임은 개인 점수만 저장돼요.";focusCell(0);}
 function finish(interrupted=true){if(interrupted)clearMotion();cancelAnimationFrame(raf);raf=0;busy=false;shown=score;render();hud();if(over){$("note").textContent="빈칸이 없어 게임이 끝났어요.";showModal("over");}else $("note").textContent=combo>1?combo+"연쇄! 멋진 합체예요.":combo===1?"톡! 숫자가 커졌어요.":"다음 숫자를 놓으세요.";}
 async function place(i){
  if(!started||busy||over||modal||board[i]!==0)return;
- const result=resolveTurn(board,i,current);if(!result)return;
+ const result=resolveTurn(board,i,current);if(!result)return;if(rankSession)rankMoves.push(i);
  clearMotion();busy=true;const t=token,oldScore=score;board=result.board;score+=result.score;highest=Math.max(highest,...board);combo=result.chain;over=result.over;turn++;current=next;next=nextNumber(turn+1);saveBest();
  if(reduced.matches){finish();return;}
  render(result.placed);animation(cells[i],[{transform:"scale(.75)"},{transform:"scale(1.06)",offset:.6},{transform:"scale(1)"}],200,t);hud();
@@ -138,7 +172,7 @@ async function place(i){
 }
 $("reset").addEventListener("click",()=>{if(!started||over){newGame();return;}if(busy)finish();if(!over)showModal("reset");});
 $("confirm").addEventListener("click",newGame);$("cancel").addEventListener("click",()=>{if(modal==="reset"){hideModal();focusCell(cursor);}});
-document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"&&modal==="reset"){hideModal();focusCell(cursor);}if(e.key==="Tab"){e.preventDefault();if(modal==="reset"&&document.activeElement===$("confirm"))$("cancel").focus();else $("confirm").focus();}});
+document.addEventListener("keydown",e=>{if(!modal)return;if(e.key==="Escape"&&modal==="reset"){hideModal();focusCell(cursor);}if(e.key==="Tab"){const f=[...document.querySelectorAll(".modal button:not([disabled]),.modal input")].filter(x=>!x.hidden&&x.getClientRects().length);if(f.length){const i=f.indexOf(document.activeElement),j=(i+(e.shiftKey?-1:1)+f.length)%f.length;e.preventDefault();f[j].focus();}}});
 document.addEventListener("visibilitychange",()=>{if(busy)finish();});window.addEventListener("resize",()=>{if(busy)finish();});reduced.addEventListener?.("change",()=>{if(busy)finish();});
 render();hud();showModal("start");
 </script>
