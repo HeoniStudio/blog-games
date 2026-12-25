@@ -340,7 +340,7 @@ header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;w
   #screen-play>.canvas-wrap,#screen-play>.hud,#screen-play>.controls-bar{width:100%;max-width:none}
 }
 /* Move HUD and controls beside the canvas in landscape, maximizing full-board visibility. */
-@media(min-width:641px) and (orientation:landscape){
+@media(min-width:641px){
   #screen-play{display:grid;grid-template-columns:minmax(0,1fr) 160px;grid-template-rows:auto auto 1fr auto;align-items:center;gap:6px;padding:8px}
   #screen-play>.canvas-wrap{grid-column:1;grid-row:1 / span 4;justify-self:center;align-self:center;--board-ratio:.733333;max-width:min(720px,100%,max(176px,calc((100svh - 100px)*var(--board-ratio))));margin:0}
   #screen-play>.canvas-wrap:has(canvas[width="338"][height="442"]){--board-ratio:.764706}
@@ -359,6 +359,13 @@ header p{font-size:clamp(12px,3vw,14px);line-height:1.5;color:#d1e0fa;margin:0;w
   #screen-play>.canvas-wrap{max-width:min(720px,100%,max(176px,calc((100svh - 80px)*var(--board-ratio))))}
 }
 
+
+/* A phone's movement buttons remain inside the usable height; the canvas ratio never stretches. */
+@media(max-width:640px) and (orientation:portrait){
+ #screen-play>.canvas-wrap{--board-ratio:.733333;max-width:min(100%,max(200px,calc((100dvh - 350px)*var(--board-ratio))))}
+ #screen-play>.canvas-wrap:has(canvas[width="338"][height="442"]){--board-ratio:.764706}
+ #screen-play>.canvas-wrap:has(canvas[width="338"][height="494"]){--board-ratio:.684211}
+}
 </style>
 </head>
 <body>

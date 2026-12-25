@@ -44,6 +44,22 @@
  #battle .foot{grid-row:6;margin:3px 0;font-size:12px}
  #battle .padpanel{padding:6px}.pad-meta{gap:1px}.answer{margin:4px 0}.feedback{min-height:24px}
 }
+
+/* Tablet keypad fits beside the character action and keeps the arena proportionate. */
+.small-btn{min-height:44px}
+@media(min-width:641px) and (min-height:541px) and (orientation:portrait){
+ #battle:not([hidden]){grid-template-rows:auto auto auto auto auto auto;align-content:start}
+ #battle .arena{height:clamp(180px,44vw,420px);max-height:none;min-height:0}
+}
+@media(min-width:641px) and (min-height:541px) and (orientation:landscape){
+ #battle .keys{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #battle .combatant{max-width:clamp(140px,33vh,260px)}
+}
+/* Size fighters to the actual arena, rather than viewport height, leaving room for leap attacks. */
+#battle .arena{container-type:size}
+#battle .combatant{max-width:min(260px,65cqh)}
+@media(max-width:640px){#battle .combatant{max-width:min(145px,65cqh)}}
+@media(max-height:540px) and (orientation:landscape){#battle .combatant{max-width:min(122px,65cqh)}}
 </style></head><body><main class="wrap"><header class="top"><div><div class="brand">틈새놀이터 · HEONI STUDIO</div><div class="logo">수학 파이터즈</div></div><button type="button" class="small-btn" id="home" hidden>나가기</button></header>
 <section class="screen" id="lobby">
 <div class="hero"><div><div class="brand">MATH FIGHTERS</div><h1>계산 실력으로<br><strong>격투 챔피언!</strong></h1><p>정답을 입력하면 캐릭터가 공격해요. 연속 정답 4번이면 필살기! 친구와 같은 화면에서 겨뤄 보세요.</p><div class="legend"><span>1인 / 2인</span><span>주관식 계산</span><span>16종 파이터</span><span>라운드당 패스 3회</span><span>단계별 난이도</span><span>1인 15명 연속 대전</span></div></div><div class="hero-art" id="heroArt"></div></div>
